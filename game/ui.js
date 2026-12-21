@@ -1,6 +1,6 @@
 /* Finding Daisy · ui.js
    Draws Sandy's phone and Daisy's iPad, and turns taps into engine calls.
-   Sandy's chat app is Ninan (呢喃), a made-up app laid out like the chat apps people in China use
+   Sandy's chat app is WeeChat, a made-up app laid out like the chat apps people in China use
    every day: a chat list, square avatars, green and white bubbles, contact cards, voice messages,
    recalled messages, profiles and Moments.
    The engine (engine.js) holds every rule and saves.js keeps the games: this file only presents them. */
@@ -53,7 +53,7 @@
   /* ---------- words on the phone: English or Chinese, as Settings says ---------- */
   const STR = {
     en: {
-      ninan: 'Ninan', chats: 'Chats', contacts: 'Contacts', discover: 'Discover', me: 'Me', moments: 'Moments',
+      ninan: 'WeeChat', chats: 'Chats', contacts: 'Contacts', discover: 'Discover', me: 'Me', moments: 'Moments',
       typing: 'Typing…', speaking: 'Speaking…', draft: '[Draft]', yourTurn: 'Your reply',
       voice: '[Voice]', photo: '[Photo]', shot: '[Screenshot]', card: '[Contact Card]', callRec: '[Voice Call]',
       recalled: '“{n}” recalled a message', patted: '“{n}” patted me',
@@ -64,7 +64,7 @@
       noanswer: 'No answer', declined: 'Declined', cancelled: 'Cancelled', duration: 'Duration {d}',
       copy: 'Copy', favourite: 'Favourite', translate: 'Translate', hideTr: 'Hide', convert: 'To Text', hideText: 'Hide Text', keep: 'Keep', kept: 'Kept',
       keptLine: 'You kept one line:', roTimed: 'This won’t stay. Keep one line.', roUntil: 'This won’t stay once you leave the chat. Keep one line.',
-      contactCard: 'Contact Card', nickname: 'Nickname', ninanId: 'Ninan ID', region: 'Region', sign: 'What’s Up', desc: 'Description',
+      contactCard: 'Contact Card', nickname: 'Nickname', ninanId: 'WeeChat ID', region: 'Region', sign: 'What’s Up', desc: 'Description',
       messages: 'Messages', addContact: 'Add to Contacts', notFriends: 'Not in your contacts',
       noPosts: 'No posts to show.', noAccess: 'You can’t see these Moments.',
       window3d: 'Only posts from the last three days are visible.', window1m: 'Only posts from the last month are visible.', window6m: 'Only posts from the last six months are visible.',
@@ -72,13 +72,13 @@
       recents: 'Recents', noCalls: 'No recent calls.', onCall: 'On the call', callEnded: 'Call ended', you: 'You',
       phone: 'Phone', mail: 'Mail', notes: 'Notes', browser: 'Browser', dict: 'Dictionary', board: 'Case board', photos: 'Photos', history: 'History',
       justNow: 'Just now', minsAgo: '{n} min ago', hrsAgo: '{n} hr ago', yesterday: 'Yesterday', daysAgo: '{n} days ago',
-      loggedOutSub: 'This device has been logged out of Ninan.', password: 'Password', logIn: 'Log In',
+      loggedOutSub: 'This device has been logged out of WeeChat.', password: 'Password', logIn: 'Log In',
       search: 'Search', replyLead: 'Reply', speakLead: 'Your turn to speak', now: 'now', noChats: 'No chats yet.', thoughts: 'Thoughts', thoughtsSub: 'Everything I’ve thought so far',
       mySearches: 'My searches', syncedHist: 'Synced from Daisy’s other devices', noHist: 'No history.', noMail: 'No mail.',
       dictSub: 'Cantonese, Sichuanese and places', dictSearch: 'Search a word or meaning', nothing: 'Nothing found.', back: 'Back', chatInfo: 'Chat info'
     },
     zh: {
-      ninan: '呢喃', chats: '呢喃', contacts: '通讯录', discover: '发现', me: '我', moments: '朋友圈',
+      ninan: 'WeeChat', chats: 'WeeChat', contacts: '通讯录', discover: '发现', me: '我', moments: '朋友圈',
       typing: '对方正在输入…', speaking: '对方正在讲话…', draft: '[草稿]', yourTurn: '等你回复',
       voice: '[语音]', photo: '[图片]', shot: '[截图]', card: '[名片]', callRec: '[语音通话]',
       recalled: '“{n}”撤回了一条消息', patted: '“{n}”拍了拍我',
@@ -89,7 +89,7 @@
       noanswer: '对方无应答', declined: '对方已拒绝', cancelled: '已取消', duration: '通话时长 {d}',
       copy: '复制', favourite: '收藏', translate: '翻译', hideTr: '隐藏', convert: '转文字', hideText: '收起', keep: '保留', kept: '已保留',
       keptLine: '你保留了一句：', roTimed: '这些消息不会久留，先保留一句。', roUntil: '离开聊天后这些消息就会消失，先保留一句。',
-      contactCard: '个人名片', nickname: '昵称', ninanId: '呢喃号', region: '地区', sign: '个性签名', desc: '描述',
+      contactCard: '个人名片', nickname: '昵称', ninanId: 'WeeChat号', region: '地区', sign: '个性签名', desc: '描述',
       messages: '发消息', addContact: '添加到通讯录', notFriends: '还不是好友',
       noPosts: '暂无朋友圈', noAccess: '无法查看对方的朋友圈',
       window3d: '朋友仅展示最近三天的朋友圈', window1m: '朋友仅展示最近一个月的朋友圈', window6m: '朋友仅展示最近半年的朋友圈',
@@ -97,7 +97,7 @@
       recents: '最近通话', noCalls: '没有最近通话。', onCall: '通话中', callEnded: '通话结束', you: '我',
       phone: '电话', mail: '邮件', notes: '备忘录', browser: '浏览器', dict: '词典', board: '线索板', photos: '照片', history: '历史记录',
       justNow: '刚刚', minsAgo: '{n}分钟前', hrsAgo: '{n}小时前', yesterday: '昨天', daysAgo: '{n}天前',
-      loggedOutSub: '此设备已退出呢喃。', password: '密码', logIn: '登录',
+      loggedOutSub: '此设备已退出WeeChat。', password: '密码', logIn: '登录',
       search: '搜索', replyLead: '回复', speakLead: '轮到你说话', now: '现在', noChats: '还没有聊天。', thoughts: '想法', thoughtsSub: '我想过的一切',
       mySearches: '我的搜索', syncedHist: '从黛西的其他设备同步', noHist: '没有历史记录。', noMail: '没有邮件。',
       dictSub: '粤语、四川话和地名', dictSearch: '搜索词语或意思', nothing: '没有找到。', back: '返回', chatInfo: '聊天信息'
@@ -155,7 +155,7 @@
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
   };
   const icon = (n, cls) => `<svg class="icon ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
-  // Ninan's mark: a swallow (呢喃 is the soft chatter of swallows)
+  // WeeChat's mark: a swallow (the app was first called 呢喃, the soft chatter of swallows)
   const SWALLOW = '<svg class="swallow" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M43 12.5c-2.6.2-4.9 1.2-6.8 2.9l-4.6 4.1c-1.9-6-6.9-10.6-13.3-12.3 2.4 3.6 3.9 7.8 4 12.2-5-1.7-10.5-1.3-15.2 1.2l-4.1-3.9 1.7 6.2-3.7 3.9 5.6-1.2c5.4 4.7 13 6.3 19.9 4.1l6.5 7.7-1.4-9.4c3.1-1.9 5.4-4.9 6.4-8.5l3.6-2.4-3.7-.6c1.5-1.6 3.2-3 5.1-4z"/><circle cx="37.6" cy="17.4" r="1.3" fill="#1a9e57"/></svg>';
 
   /* avatars are things, never faces */
@@ -496,7 +496,7 @@
       <div class="dock">${tile('phone', calls)}${tile('ninan', chats)}${tile('mail', unseen('mail'))}${tile('notes', unseen('note'))}</div>`;
   }
 
-  /* ---------- Ninan ---------- */
+  /* ---------- WeeChat ---------- */
   function ninanHTML() {
     const st = ui.phone.stack, top = st[st.length - 1];
     if (top) {
@@ -871,7 +871,7 @@
   }
   function ipadHome() {
     const unseen = t2 => game.list(t2, 'daisy').filter(it => !game.seen(it.id)).length;
-    const apps = [['mail', 'Mail', unseen('mail')], ['history', 'History', unseen('hist')], ['photos', 'Photos', unseen('photo')], ['notes', 'Notes', unseen('note')], ['ninan', '呢喃', 0]];
+    const apps = [['mail', 'Mail', unseen('mail')], ['history', 'History', unseen('hist')], ['photos', 'Photos', unseen('photo')], ['notes', 'Notes', unseen('note')], ['ninan', 'WeeChat', 0]];
     const tile = ([id, label, n]) => `<button class="app-tile" data-act="iapp" data-app="${id}">${appIcon(id)}<span class="lbl">${esc(label)}</span>${n ? `<span class="badge" aria-label="${n} new">${n}</span>` : ''}</button>`;
     return `<div class="ipad-home"><div class="status-bar"><span>${T.hhmm(game.s.clock)}</span><span class="sb-ic">${icon('sync')}${icon('wifi')}${icon('battery')}</span></div>
       <div class="ipad-top"><div class="widget"><div class="big-time">${T.hhmm(game.s.clock)}</div><div class="date">${esc(T.day(game.s.clock))}</div><div class="w-sync">${icon('sync')}<span>Still signed in to Daisy's account and syncing</span></div></div>
@@ -883,7 +883,7 @@
     return head('Photos', `${items.length} photos`, 'ihome') + `<div class="s-body" data-scroll="photos"><div class="grid">${items.map(it => `<button class="thumb" data-act="photo" data-id="${it.id}" aria-label="${esc(it.def.alt || 'Photo')}"><img src="${esc(it.def.src)}" alt="" loading="lazy">${game.seen(it.id) ? '' : '<i class="dot"></i>'}</button>`).join('')}</div></div>`;
   }
   function ipadNinan() {
-    return head('呢喃', 'Ninan', 'ihome') + `<div class="s-body"><div class="logged-out">${avatar('daisy', 'lg')}<h3>${esc(person('daisy').nick || 'Daisy')}</h3><p>This iPad has been logged out of Ninan. Her chats aren't on it.</p><div class="fake-field">Password</div><button class="btn" disabled>Log In</button></div></div>`;
+    return head('WeeChat', '', 'ihome') + `<div class="s-body"><div class="logged-out">${avatar('daisy', 'lg')}<h3>${esc(person('daisy').nick || 'Daisy')}</h3><p>This iPad has been logged out of WeeChat. Her chats aren't on it.</p><div class="fake-field">Password</div><button class="btn" disabled>Log In</button></div></div>`;
   }
 
   /* ---------- cards and modals ---------- */
@@ -1221,7 +1221,7 @@
       case 'home': ui.menu = null; ui.phone = Object.assign(freshUI().phone, { tab: ui.phone.tab, stack: ui.phone.stack }); break;
       case 'papp':
         goPhone();
-        // like a real phone, Ninan opens where it was left
+        // like a real phone, WeeChat opens where it was left
         ui.phone = Object.assign(freshUI().phone, { app: b.dataset.app, tab: ui.phone.tab, stack: ui.phone.stack });
         if (b.dataset.app === 'dict') ui.dict = '';
         ui.modal = null;
@@ -1343,7 +1343,7 @@
     const sc = img.closest('[data-stick]');
     if (sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight - img.offsetHeight < 80) sc.scrollTop = sc.scrollHeight;
   }, true);
-  /* On a touch screen, holding a message opens its menu, as in the apps Ninan is modelled on.
+  /* On a touch screen, holding a message opens its menu, as in the apps WeeChat is modelled on.
      Safari on the iPhone never sends contextmenu for a held finger, so the hold is timed here.
      Opening the menu repaints the chat, which detaches the node under the finger, and the rest
      of that touch then goes only to that node: so its listeners sit on the node itself. */

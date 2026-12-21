@@ -102,7 +102,7 @@ async function launch(port) {
     for (let i = 0; i < 4 && !await b.has('#phone .pscr.home'); i++) await b.click('#phone [data-act=home]');
     if (!await b.has('#phone .pscr.home')) throw new Error('could not get to the home screen');
   };
-  // Ninan at one of its four tabs
+  // WeeChat at one of its four tabs
   const ninanRoot = async (tab = 'chats') => {
     await toDevice('phone');
     if (!await b.has('#phone .pscr.in-ninan')) { await phoneHome(); await b.click('#phone [data-act=papp][data-app=ninan]'); }
@@ -391,7 +391,7 @@ async function launch(port) {
       await b.click('#overlay [data-act=set][data-k=lang][data-v=zh]', 150);
       await b.click('#overlay [data-act=close]', 200);
       await ninanRoot('chats'); await b.shot('65-light-zh-chats');
-      if (!await b.js(`/呢喃/.test(document.querySelector('#phone .n-title').textContent)`)) throw new Error('the chat list title is not in Chinese');
+      if (!await b.js(`/通讯录/.test(document.querySelector('#phone .tabbar').textContent) && /WeeChat/.test(document.querySelector('#phone .n-title').textContent)`)) throw new Error('the tab labels are not in Chinese, or the chat list is not titled WeeChat');
       await openThread('genny'); await b.shot('66-light-zh-chat');
       await ninanRoot('discover'); await b.click('#phone [data-act=moments][data-pid=""]', 400); await b.shot('67-light-moments');
       await ninanRoot('me'); await b.shot('68-light-me');

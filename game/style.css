@@ -1,7 +1,7 @@
 /* Finding Daisy · style.css
    The game around the devices keeps a fixed night palette: deep green-black, petal white, daisy yellow.
    Inside the devices, Sandy's phone and Daisy's iPad follow the screen theme chosen in Settings
-   (dark by default), and Ninan, the chat app, is drawn like the apps people in China use every day. */
+   (dark by default), and WeeChat, the chat app, is drawn like the apps people in China use every day. */
 :root {
   color-scheme: dark;
   --bg: #0d1716;
@@ -238,7 +238,7 @@ button.homebar:hover i { opacity: .85; }
 .group-h { padding: 14px 16px 6px; color: var(--mute); font-size: 13px; font-weight: 600; }
 .call-ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--bg3); color: #34c759; flex: none; }
 
-/* ---------- Ninan ---------- */
+/* ---------- WeeChat ---------- */
 .n-head {
   flex: none; display: grid; grid-template-columns: 64px minmax(0, 1fr) 64px; align-items: center;
   min-height: 46px; background: var(--n-bar); border-bottom: .5px solid var(--n-line); color: var(--n-ink);

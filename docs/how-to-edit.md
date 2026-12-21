@@ -62,14 +62,14 @@ To check it, run `node tools/browser-playthrough.js file:///C:/path/to/finding_d
 - **Android:** open the file with Chrome. If it opens in a plain viewer that says the game needs JavaScript, use "Open with" and choose Chrome.
 - **Before the flight:** turn on flight mode and play for a minute. Then close the app completely, open the file again, and check that Continue brings the game back. To move a game between the online version and the offline copy, use a save code.
 
-## 5. The phone and Ninan
+## 5. The phone and WeeChat
 
-Sandy's phone has a home screen with the Phone, Ninan, Mail and Notes apps in the dock, plus the Dictionary, the case board and (once she has searched for something) a Browser. **Ninan** (呢喃) is the chat app. It is made up, but it works like the messaging apps people in China use every day, so the details matter:
+Sandy's phone has a home screen with the Phone, WeeChat, Mail and Notes apps in the dock, plus the Dictionary, the case board and (once she has searched for something) a Browser. **WeeChat** is the chat app. It is made up, but it works like the messaging apps people in China use every day, so the details matter:
 
 - Four tabs: **Chats** (newest first, with red unread counts), **Contacts** (A to Z), **Discover** (Moments) and **Me** (Sandy's card, Favourites, which is the case board, plus Saves and Settings).
 - **No read receipts.** Sandy never knows whether a message was read. "Typing…" shows in the title bar while someone writes.
 - **Avatars are objects, never faces:** a jacaranda flower for Sandy, a daisy for Daisy, a stethoscope for Genny, and so on.
-- Tap a name at the top of a chat, or an avatar, to open that person's **profile**: their own nickname, Ninan ID, region, "What's Up" line and Moments.
+- Tap a name at the top of a chat, or an avatar, to open that person's **profile**: their own nickname, WeeChat ID, region, "What's Up" line and Moments.
 - **Moments** are posts with photos, likes and comments. As in the real thing, Sandy only sees likes and comments from her own contacts, and each person chooses how far back friends can see (three days, a month, six months or everything).
 - A **long press or right click** on a message opens a menu: Copy, Favourite (pins it to the case board), Translate (shows the English) and Convert to text (for voice messages).
 - When someone blocks or deletes Sandy, her next message gets a red "!" and a grey line saying why.
@@ -212,8 +212,8 @@ mandy: { name: 'Mandy', nick: 'Mandy', wxid: 'gen_0814', region: 'Chengdu, Sichu
 | Field | What it is |
 |---|---|
 | `name` | What Sandy has saved them as. It shows in chats and lists. |
-| `nick`, `nickTr` | Their own Ninan nickname (shown on the profile when it differs from `name`), and its English. |
-| `wxid` | Their Ninan ID. It can be a clue: Mandy's is `gen_0814`. |
+| `nick`, `nickTr` | Their own WeeChat nickname (shown on the profile when it differs from `name`), and its English. |
+| `wxid` | Their WeeChat ID. It can be a clue: Mandy's is `gen_0814`. |
 | `region`, `regionZh` | Where their profile says they are, in English and in Chinese. |
 | `sign`, `signTr` | Their "What's Up" line, and its English. |
 | `avatar` | One of the drawn objects: `jacaranda`, `daisy`, `stetho`, `quote`, `case`, `peony`, `chilli` or `blank` (the grey default). New ones go in `ui.js`, as objects, never faces. |
@@ -294,7 +294,7 @@ lock: {
 - **No surnames**, except Daisy's family name, Lin (林).
 - **No ages** anywhere, including birth years. Relative age ("much older") is fine. The check warns about anything that looks like an age.
 - **No emojis** anywhere: text, art or file names. The check treats an emoji as an error. The chat app has no emoji button either.
-- **No real brands.** Ninan is a made-up app: no real logos, names or wording copied from a real app. The same goes for shops, airlines, banks and the art.
+- **No real brands.** Shops, airlines, banks, products and the art are all made up. The one exception is the chat app's name, WeeChat, a deliberate play on WeChat chosen on 22 December 2026. No logo or wording is copied from a real app.
 - Everything the game itself says (menus, cards, Sandy's thoughts, the case board) is in **British English**, with dates as day month year.
 - Characters keep **their own voices**. Genny's US spelling is a clue: never "correct" it. US institutions write "enroll" and "canceled". Daisy writes in lower case.
 - Every Chinese line gets a `{tr ...}` rendering, and dialect words go in the dictionary.
