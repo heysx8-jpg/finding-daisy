@@ -153,6 +153,13 @@ async function launch(port) {
   const thought = () => b.js(`document.querySelector('.thought .txt').textContent`);
   const chatAtEnd = () => b.js(`(()=>{const s=document.querySelector('#phone [data-stick]'); return !!s && s.scrollHeight - s.scrollTop - s.clientHeight < 80;})()`);
   const grey = re => b.js(`[...document.querySelectorAll('#phone .sysline')].some(e => ${re}.test(e.textContent))`);
+  // whether any of Sandy's thoughts so far matches: opens the list of them, then closes it
+  const thoughtsSay = async re => {
+    await b.click('button.thought[data-act=thoughts]', 250);
+    const ok = await b.js(`${re}.test(document.querySelector('#overlay .log').textContent)`);
+    await b.click('#overlay [data-act=close]', 200);
+    return ok;
+  };
 
   if (NOSCRIPT) {
     await b.size(W, H); await b.goto(URL); await sleep(600); await b.shot('noscript');
@@ -234,20 +241,20 @@ async function launch(port) {
     await step('locked note', async () => {
       await ipadOpen('notes', 'note', 'd-note-before'); await b.shot('17-note-locked');
       await code('d-note-before', '1029'); note('wrong note code', await thought());
-      await code('d-note-before', '1408'); await b.until(`!!document.querySelector('#ipad .check-line')`); await pinHere('d-note-before'); await b.shot('18-note-open');
+      await code('d-note-before', '1211'); await b.until(`!!document.querySelector('#ipad .check-line')`); await pinHere('d-note-before'); await b.shot('18-note-open');
     });
     await step('the calls', async () => {
       await openThread('guin'); await chooseAll();
-      await dismissCard('19-card-0102');
+      await dismissCard('19-card-2302');
       await b.until(`!!document.querySelector('#phone .call-top')`); await sleep(300); await b.shot('20-call-uni');
       await chooseAll(); await sleep(400);
       await chooseAll(); await b.shot('21-call-police');
     });
     await step('case board, Chapter 0', async () => {
       note('wrong answer', await answer('q0-ny', 0, 'd-mail-flight'));
-      note('right answer, weak proof', await answer('q0-where', 2, 'd-mail-stay-cancel'));
+      note('right answer, weak proof', await answer('q0-where', 3, 'd-mail-stay-cancel'));
       note('q0-ny', await answer('q0-ny', 1, 'd-mail-flight'));
-      note('q0-where', await answer('q0-where', 2, 'd-photo-cheungfun'));
+      note('q0-where', await answer('q0-where', 3, 'd-photo-cheungfun'));
       note('q0-plan', await answer('q0-plan', 1, 'd-note-before'));
       await b.shot('22-board-solved');
     });
@@ -292,7 +299,7 @@ async function launch(port) {
       await ipadOpen('photos', 'photo', 'd-photo-beach'); await pinHere('d-photo-beach');
     });
     await step('Carl at the gate, then Mandy\'s card', async () => {
-      await dismissCard('37-card-wed-night');
+      await dismissCard('37-card-wed-1105');
       await openThread('carl'); await chooseAll(); await sleep(400); await chooseAll(); await sleep(400);
       await b.shot('38-carl-card');
       if (!await chatAtEnd()) throw new Error('Carl\'s chat is not showing its newest message');
@@ -334,18 +341,51 @@ async function launch(port) {
       await sleep(400);
       await openThread('guin'); await chooseAll(); await b.shot('54-guin-eraser');
     });
-    await step('Daisy\'s father', async () => {
-      await dismissCard('55-card-mon');
-      await openBrowser('s-hist-court'); await pinHere('s-hist-court'); await b.shot('56-court');
+    await step('following the money: the code, and the thirty-six minutes', async () => {
+      await dismissCard('55-card-sat-money');
+      await openBrowser('s-hist-yifan'); await pinHere('s-hist-yifan'); await b.shot('55b-yifan');
+      // Sandy wonders which night Carl posted from Lao Rong, and looks at his Moments again
       await sleep(500);
-      await openThread('carl'); await chooseAll(); await b.shot('57-carl-sure');
+      if (!await thoughtsSay(/Which night was that/)) throw new Error('Sandy never thought of Carl\'s Moments');
+      await openProfile('carl');
+      await b.click('#phone [data-act=moments][data-pid=carl]', 400);
+      await pinHere('m-carl-laorong'); await b.shot('55c-carl-laorong');
+    });
+    await step('the sailboat, and Guin goes quiet', async () => {
+      // this card comes only once Sandy has seen the thirty-six minutes
+      await dismissCard('55d-card-sun');
+      await openThread('guin'); await chooseAll(); await sleep(400); await chooseAll();
+      if (!await b.has('#phone [data-act=view][data-id="s-photo-sailboat"]')) throw new Error('the sailboat picture was not sent to Guin');
+      await b.shot('55e-guin-sail');
+    });
+    await step('Guin\'s Moments, and Daisy\'s father', async () => {
+      await dismissCard('55f-card-mon');
+      await openProfile('guin'); await b.click('#phone [data-act=moments][data-pid=guin]', 400); await b.shot('55g-guin-rain');
+      await sleep(500);
+      if (!await thoughtsSay(/Her sister in Guangzhou/)) throw new Error('Guin\'s post about the rain did not catch her out');
+      await openBrowser('s-hist-court'); await pinHere('s-hist-court'); await b.shot('56-court');
+    });
+    await step('Carl, and the message he recalls', async () => {
+      await openThread('carl'); await b.until(`!!document.querySelector('#phone .reply')`, 8000);
+      await chooseAll(); await pinHere('carl-sure'); await b.shot('57-carl-sure');
+      // a read-once message meant for someone else: keep its first line before it is recalled
+      await b.until(`!!document.querySelector('#phone [data-act=keep]')`, 8000); await b.shot('57b-carl-slip');
+      await b.click('#phone [data-act=keep][data-k="0"]', 200);
+      if (!await b.has('#phone .col .pin-btn.on')) throw new Error('keeping a line of Carl\'s message did not mark it kept');
+      await b.until(`!!document.querySelector('#phone [data-act=pin][data-id="carl-wrong-chat"]')`, 30000);
+      if (!await grey(/recalled a message/)) throw new Error('no "recalled a message" line in Carl\'s chat');
+      await pinHere('carl-wrong-chat');
+      await chooseAll(); await b.shot('57c-carl-wrong-chat');
     });
     await step('case board, Chapter 2, Tokyo and the pat', async () => {
       note('q2-yulin', await answer('q2-yulin', 2, 's-hist-yulin-cd'));
       note('q2-eraser', await answer('q2-eraser', 1, 's-hist-eraser-forum'));
+      note('q2-tips', await answer('q2-tips', 2, 's-hist-yifan'));
+      note('q2-chance', await answer('q2-chance', 1, 'm-carl-laorong'));
       note('q2-flat', await answer('q2-flat', 2, 's-hist-court'));
+      note('q2-paid', await answer('q2-paid', 2, 'ro2.1'));
       await b.shot('58-board-ch2');
-      await dismissCard('59-card-fri');
+      await dismissCard('59-card-thu');
       await openThread('daisy'); await chooseAll();
       await dismissCard('60-card-sat');
       await openThread('daisy');

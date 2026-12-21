@@ -1,25 +1,26 @@
 /* Finding Daisy · Chapter 0: Delivered
    All of this chapter's words live here. See docs/how-to-edit.md for the script format.
-   Times are Sydney time unless a photo says otherwise.
+   Times are London time unless a photo says otherwise.
+   Ids are internal and never shown; some keep their first-draft names (New York, Sydney, Shenzhen), because saves and the tests use them.
    Lines marked "# REVIEW" are Cantonese, Sichuanese or Chongqing for a native speaker to check. */
 FD.chapter({
   id: 'ch0',
   kicker: 'Chapter 0',
   title: 'Delivered',
-  when: 'Monday 30 November 2026, 21:47 · Sydney',
+  when: 'Monday 30 November 2026, 21:47 · London',
   start: { clock: '2026-11-30 21:47', run: 'c0_open' },
-  endText: 'Daisy left New York on 21 November and crossed into Shenzhen. She planned it, and she took Sandy\u2019s money with her. Nobody official is looking for her. Someone in Shenzhen wants Sandy to stop.',
+  endText: 'Daisy left Melbourne on 22 November and went home to Guangzhou, by a ferry that never touched Hong Kong. She planned it, and she took Sandy\u2019s money with her. Nobody official is looking for her. Someone in Guangzhou wants Sandy to stop.',
 
   /* name is what Sandy saved them as; nick is the name they chose. Avatars are objects, never faces.
      moments: how far back friends can see their posts (3d, 1m, 6m or all). */
   people: {
-    sandy: { name: 'Sandy', me: true, wxid: 'sandy_syd', region: 'Sydney, Australia', regionZh: '澳大利亚 悉尼', avatar: 'jacaranda' },
-    daisy: { name: 'Daisy', nick: '雏菊', wxid: 'chuju_1029', region: 'New York, United States', regionZh: '美国 纽约', sign: 'just a goldfish in a slightly bigger bowl', avatar: 'daisy', moments: '3d' },
-    genny: { name: 'Genny', nick: 'genny', wxid: 'genny_rn', region: 'Sydney, Australia', regionZh: '澳大利亚 悉尼', sign: 'night shift brain. be nice', avatar: 'stetho', moments: '6m' },
-    guin: { name: 'Guin', nick: 'Guin', wxid: 'guin_says', region: 'Chongqing, China', regionZh: '中国 重庆', sign: 'Colour me unbothered.', avatar: 'quote', moments: '6m' },
-    marcus: { name: 'Marcus' },
+    sandy: { name: 'Sandy', me: true, wxid: 'sandy_ldn', region: 'London, United Kingdom', regionZh: '英国 伦敦', avatar: 'brolly' },
+    daisy: { name: 'Daisy', nick: '雏菊', wxid: 'chuju_1029', region: 'Melbourne, Australia', regionZh: '澳大利亚 墨尔本', sign: 'just a goldfish in a slightly bigger bowl', avatar: 'daisy', moments: '3d' },
+    genny: { name: 'Genny', nick: 'genny', wxid: 'genny_pt', region: 'London, United Kingdom', regionZh: '英国 伦敦', sign: 'physio, not physics. no, i won\u2019t look at your back', avatar: 'kettlebell', moments: '6m' },
+    guin: { name: 'Guin', nick: 'Guin', wxid: 'guin_says', region: 'Chongqing, China', regionZh: '中国 重庆', sign: 'Colour me delighted.', avatar: 'quote', moments: '6m' },
+    josh: { name: 'Josh' },
     officer: { name: 'Officer' },
-    unknown: { name: '+86 ··· ···· 2077', nick: '+86 ··· ···· 2077', region: 'Shenzhen, Guangdong', regionZh: '广东 深圳', avatar: 'blank', moments: '3d' }
+    unknown: { name: '+86 ··· ···· 2077', nick: '+86 ··· ···· 2077', region: 'Guangzhou, Guangdong', regionZh: '广东 广州', avatar: 'blank', moments: '3d' }
   },
 
   devices: [
@@ -41,115 +42,121 @@ FD.chapter({
     {
       id: 'daisy', with: 'daisy', name: 'Daisy',
       history: `
-daisy: home for spring break!! mum's dragging me to a banquet tonight {at 2026-03-13 18:02}
-daisy: wish me luck, i have to be the new york daughter all night
-sandy: good luck haha. eat everything {at 2026-03-13 18:30}
-daisy: ran into someone i haven't seen in years {at 2026-03-15 02:14}
+daisy: home for a week!! mum's dragging me to a banquet tonight {at 2026-03-13 10:02}
+daisy: wish me luck, i have to be the perfect daughter all night. you'd be so much better at it than me honestly
+sandy: Good luck! Eat everything. Isn't it the middle of term? {at 2026-03-13 10:30}
+daisy: week three. nothing happens in week three. you sound exactly like my dad. it's cute xx
+daisy: ran into someone i haven't seen in years {at 2026-03-15 17:14} {pin daisy-ran-into}
 daisy: tell you when i'm back
-sandy: who?? {at 2026-03-15 08:03}
-daisy: no one. long story haha {at 2026-03-15 11:47}
-daisy: tokyo. december. you and me. hear me out {at 2026-09-14 13:05}
+sandy: Who?? {at 2026-03-15 17:20}
+daisy: no one you'd know babe. long story haha {at 2026-03-16 03:47}
+daisy: tokyo. december. you and me. hear me out {at 2026-09-14 04:05}
 daisy: i found a house in yanaka. old wooden one, tatami, a cat that comes with it
-daisy: 12 to 19 dec. i fly in from new york, you fly in from sydney, we meet at the house
-sandy: are you serious {at 2026-09-14 13:09}
-sandy: what about your course
-daisy: winter break!! i've done the maths. we deserve this
-sandy: ok. yes. obviously yes {at 2026-09-14 13:40}
+daisy: 12 to 19 dec. i fly in from melbourne, you fly in from london, we meet at the house
+sandy: Are you serious? {at 2026-09-14 07:09}
+sandy: What about your course?
+daisy: it's summer break here, silly!! i've done the maths. we deserve this. well, you deserve it. you work so hard
+sandy: Ok. Yes. Obviously yes {at 2026-09-14 07:40}
 daisy: i'll book it. send me your half whenever xx
-sandy: sent! 1,140 for my half of the house {at 2026-10-09 19:23}
-sandy: reference says tokyo house so you know it's not a mistake
+daisy: no pressure about the house btw!! {at 2026-10-08 23:10}
+daisy: totally fine if it's tight for you right now. i can always ask someone else haha
+sandy: Sent! £590 for my half of the house {at 2026-10-09 19:23}
+sandy: Reference says tokyo house so you know it's not a mistake
 daisy: you're the best. booked. it's real now {at 2026-10-10 02:51}
-sandy: it's already the 29th here so happy birthday from the future {at 2026-10-29 00:01}
-sandy: how's new york treating the birthday girl
-daisy: thank youuu {at 2026-10-30 09:14}
-daisy: honestly the MA is going so well. i'm killing it {pin daisy-killing-it}
-daisy: everyone here is so smart and they actually like me haha
-sandy: of course they do {at 2026-10-30 09:20}
+sandy: It's already the 29th where you are, so happy birthday from yesterday {at 2026-10-28 13:01}
+sandy: How's Melbourne treating the birthday girl?
+daisy: thank youuu {at 2026-10-29 10:14}
+daisy: you're the only one who remembered on the actual day. everyone else is so busy, apparently
+daisy: honestly uni is going so well. i'm killing it {pin daisy-killing-it}
+daisy: everyone here is so smart and they actually like me haha. makes a nice change
+sandy: Of course they do {at 2026-10-29 10:20}
 daisy: proposal due soon so if i go quiet i'm drowning in readings
-daisy: going off grid for a bit to finish the proposal {at 2026-11-21 15:12}
-daisy: don't worry if i don't reply. tokyo soon xx {pin daisy-offgrid}
-sandy: good luck!! drink water {at 2026-11-21 15:40}
-sandy: how's the proposal going {at 2026-11-23 20:05}
-sandy: hey, just checking in {at 2026-11-25 12:31}
+daisy: going off grid for a bit to finish the proposal {at 2026-11-21 11:30}
+daisy: don't worry if i don't reply. i know you worry. it's sweet. tokyo soon xx {pin daisy-offgrid}
+sandy: Good luck!! Drink water {at 2026-11-21 11:52}
+sandy: How's the proposal going? {at 2026-11-23 20:05}
+sandy: Hey, just checking in {at 2026-11-25 12:31}
 sandy: {call noanswer} {at 2026-11-26 22:40}
-sandy: I tried your US number too. it says it isn't in service?? {at 2026-11-26 22:48}
-sandy: two weeks till tokyo!! have you heard from keiko? {at 2026-11-27 18:10}
+sandy: I tried your Australian number too. It says it isn't in service?? {at 2026-11-26 22:48}
+sandy: Two weeks till Tokyo!! Have you heard from Keiko? {at 2026-11-27 18:10}
 sandy: I know you said off grid but you've never gone this long {at 2026-11-29 23:02}
-sandy: please just send a dot so I know you're ok
+sandy: Please just send a dot so I know you're ok
 `
     },
     {
       id: 'genny', with: 'genny', name: 'Genny',
       history: `
-genny: hey it's genny, daisy's friend. got your number from her {at 2024-10-12 18:03}
-genny: i'm doing a surprise dinner for her birthday on the 29th. you in?
-sandy: hi! yes, of course {at 2024-10-12 18:10}
-genny: great. the dumpling place on dixon st she likes. 7pm
-genny: ok so the table's under my name, i told them it's a birthday so they'll bring out the long noodles. can you keep her busy till quarter to seven? she'll smell it if i ask {voice 11}
-sandy: on it
-genny: she said her favorite color is yellow so i'm doing yellow flowers. daisies obviously {at 2024-10-20 21:16}
-sandy: "favorite color". you're killing me haha {at 2024-10-20 21:30}
-genny: my phone's set to US english, sue me {pin genny-us-english}
-genny: thank you for tonight. she cried. good cry {at 2024-10-29 23:41}
-sandy: she did. thanks for organising it {at 2024-10-29 23:50}
+genny: it's genny. daisy's friend. got your number off her {at 2024-10-12 18:03}
+genny: surprise dinner for her birthday on the 29th. you in or not
+sandy: Hi! Yes, of course {at 2024-10-12 18:10}
+genny: k. the dumpling place on gerrard st she likes. 7pm
+genny: table's under my name. told them it's a birthday so they'll bring out the long noodles. keep her busy till six forty-five. if i ask she'll smell it {voice 9}
+sandy: On it
+genny: she says her favorite color is yellow so yellow flowers. daisies obviously {at 2024-10-20 21:16}
+sandy: "Favorite color". You're killing me haha {at 2024-10-20 21:30}
+genny: my phone's set to US english. get over it {pin genny-us-english}
+genny: she cried. good cry. thanks for coming i guess {at 2024-10-29 23:41}
+sandy: She did. Thanks for organising it {at 2024-10-29 23:50}
 `
     },
     { id: 'guin', with: 'guin', name: 'Guin', hidden: true },
-    { id: 'call_uni', kind: 'call', name: 'University of the City of New York', sub: 'Office of the Registrar', hidden: true },
-    { id: 'call_police', kind: 'call', name: 'Police non-emergency line', sub: 'New York', hidden: true },
+    { id: 'call_uni', kind: 'call', name: 'University of the City of Melbourne', sub: 'Student Centre', hidden: true },
+    { id: 'call_police', kind: 'call', name: 'Police non-emergency line', sub: 'Victoria, Australia', hidden: true },
     { id: 'unknown2077', with: 'unknown', name: '+86 ··· ···· 2077', hidden: true }
   ],
 
   mail: [
     {
-      id: 's-mail-work', owner: 'sandy', from: 'Priya, Harbourline Migration Lawyers', to: 'Sandy', date: '2026-11-30 17:58',
-      subject: 'Tomorrow: the 820 file',
+      id: 's-mail-work', owner: 'sandy', from: 'Priya, Harbourline Immigration Solicitors', to: 'Sandy', date: '2026-11-30 17:58',
+      subject: 'Tomorrow: the spouse visa file',
       body: `Hi Sandy,
 
-Can you go through the relationship evidence for the 820 application before 10 tomorrow? Joint lease, bank statements, and the statutory declarations from friends. The case officer will look hard at this one.
+Can you go through the relationship evidence for the spouse visa application before 10 tomorrow? Joint tenancy, bank statements, post to the same address, and the letters from friends.
+
+The sponsor only just clears the £29,000 income requirement, so the caseworker will look hard at everything else.
 
 Thanks!
 Priya`,
-      think: 'Partner visas. I spend all day asking whether two people are really a couple.'
+      think: 'Spouse visas. I spend all day asking whether two people are really a couple.'
     },
     {
-      id: 's-mail-transfer', owner: 'sandy', from: 'Lyrebird Bank', to: 'Sandy', date: '2026-10-09 19:22',
-      subject: 'You sent A$1,140.00',
+      id: 's-mail-transfer', owner: 'sandy', from: 'Linnet Bank', to: 'Sandy', date: '2026-10-09 19:22',
+      subject: 'You sent £590.00',
       body: `Hi Sandy,
 
-You sent A$1,140.00 to DAISY LIN.
+You sent £590.00 to DAISY LIN.
 
 Reference: tokyo house
-From: Everyday account ••3318
+From: Current account ••3318
 When: Friday 9 October 2026, 19:22
 
 If you don't recognise this payment, call us straight away.
 
-Lyrebird Bank`,
+Linnet Bank`,
       think: 'My half of the house. I didn\u2019t even think twice.'
     },
     {
-      id: 'd-mail-flight', owner: 'daisy', from: 'Pelican Pacific', to: 'LIN/DAISY MS', date: '2026-11-17 04:12',
+      id: 'd-mail-flight', owner: 'daisy', from: 'Pelican Pacific', to: 'LIN/DAISY MS', date: '2026-11-17 09:12',
       subject: 'Your itinerary has changed: KX7Q2D',
       body: `Booking reference: KX7Q2D
 Passenger: LIN/DAISY MS
 
 Cancelled
-PP 61   New York (JFK) to Tokyo (HND)
-Friday 11 December 2026, 11:40
+PP 21   Melbourne (MEL) to Tokyo (HND)
+Saturday 12 December 2026, 09:05
 
 New
-PP 841   New York (JFK) to Hong Kong (HKG)
-Saturday 21 November 2026, 01:15
+PP 803   Melbourne (MEL) to Hong Kong (HKG)
+Sunday 22 November 2026, 00:35
 One way
 
-Fare difference paid: US$212.40
+Fare difference paid: A$212.40
 
 Thank you for flying Pelican Pacific.`,
-      think: 'Hong Kong. One way. She changed it on the 16th and never said a word.'
+      think: 'Hong Kong. One way, just after midnight on the 22nd. She changed it on the 17th and never said a word.'
     },
     {
-      id: 'd-mail-stay-cancel', owner: 'daisy', from: 'Lodgely', to: 'Daisy', date: '2026-11-17 05:03',
+      id: 'd-mail-stay-cancel', owner: 'daisy', from: 'Lodgely', to: 'Daisy', date: '2026-11-17 10:03',
       subject: 'Your booking has been cancelled',
       body: `Hi Daisy,
 
@@ -162,54 +169,58 @@ Lodgely`,
       think: 'Cancelled on the 17th. The refund went to her card. My half included.'
     },
     {
-      id: 'd-mail-corvo', owner: 'daisy', from: 'Corvo Mobile', to: 'Daisy', date: '2026-11-23 02:05',
-      subject: 'Your line has been disconnected',
+      id: 'd-mail-corvo', owner: 'daisy', from: 'Corvo Mobile', to: 'Daisy', date: '2026-11-22 02:05',
+      subject: 'Your service has been disconnected',
       body: `Hi Daisy,
 
-As you requested, your line ending 7712 was disconnected on November 22, 2026.
+As requested, your service ending 7712 was disconnected on 22 November 2026.
 
 Your final bill will be sent to this email address.
 
 Thanks for being with Corvo Mobile.`,
-      think: 'She cut the number herself, the day after she flew.'
+      think: 'She cut the number herself, as soon as she landed.'
     },
     {
-      id: 'd-mail-oiss', owner: 'daisy', from: 'Office of International Student Services, University of the City of New York', to: 'Daisy Lin', date: '2026-10-03 07:20',
-      subject: 'Your SEVIS record has been terminated',
+      id: 'd-mail-oiss', owner: 'daisy', from: 'International Student Services, University of the City of Melbourne', to: 'Daisy Lin', date: '2026-10-02 07:20',
+      subject: 'Your enrolment has been cancelled',
       body: `Dear Daisy,
 
-Because you are not enrolled for the Fall 2026 term, we were required to terminate your SEVIS record on October 2, 2026. Reason: Failure to enroll.
+Because your fees for Semester 2, 2026 were not paid by the date in our notice of 3 September, your enrolment was cancelled on 2 October 2026.
 
-This means your F-1 status has ended. There is no grace period after a termination for failure to enroll. You should depart the United States as soon as possible, or contact our office right away to discuss your options.
+As you hold a Student visa (subclass 500), we have cancelled your Confirmation of Enrolment (CoE) and reported this to the Department of Home Affairs, as the law requires. Your visa depends on you staying enrolled (condition 8202), and the Department may now cancel it.
+
+You generally have 28 days to enrol with another provider, apply for a different visa, or make arrangements to leave Australia. Please contact us urgently.
 
 Please do not reply to this email.
 
-Office of International Student Services
-University of the City of New York`,
-      think: 'No status since 2 October. Whatever she was doing in New York, it wasn\u2019t studying.'
+International Student Services
+University of the City of Melbourne`,
+      think: 'Cancelled on 2 October, and her visa reported. Whatever she was doing in Melbourne, it wasn\u2019t studying.'
     },
     {
-      id: 'd-mail-bursar', owner: 'daisy', from: 'Office of the Bursar, University of the City of New York', to: 'Daisy Lin', date: '2026-09-04 23:10',
-      subject: 'Enrollment canceled: nonpayment of tuition (Fall 2026)',
+      id: 'd-mail-bursar', owner: 'daisy', from: 'Student Fees, University of the City of Melbourne', to: 'Daisy Lin', date: '2026-09-03 09:10',
+      subject: 'Notice of intention to cancel your enrolment: unpaid fees (Semester 2, 2026)',
       body: `Dear Daisy,
 
-Our records show that your Fall 2026 tuition balance of US$27,450.00 was not received by the payment deadline (August 31, 2026). As a result, your enrollment for the Fall 2026 term has been canceled.
+Our records show that your Semester 2, 2026 tuition fees of A$24,960.00 were due on 31 July 2026 and have not been paid.
 
-If you believe this is an error, contact the Bursar's Office within 10 business days.
+If the full amount is not received by 2 October 2026, we intend to cancel your enrolment. Because you are an international student, this will also affect your Confirmation of Enrolment and your student visa.
 
-Office of the Bursar
-University of the City of New York`,
-      think: 'Canceled on 4 September. On 30 October she told me she was killing it.'
+If you are experiencing financial hardship, or wish to appeal, contact Student Services before 2 October.
+
+Student Fees
+University of the City of Melbourne`,
+      think: 'A warning on 3 September. Cancelled a month later. On 29 October she told me she was killing it.'
     },
     {
-      id: 'd-mail-kestrel', owner: 'daisy', from: 'Kestrel Trade', to: 'Daisy Lin', date: '2026-09-10 00:41',
-      subject: 'Margin call: action required by September 11',
+      id: 'd-mail-kestrel', owner: 'daisy', from: 'Kestrel Trade', to: 'Daisy Lin', date: '2026-09-09 15:41',
+      subject: 'Margin call: action required by 11 September',
       body: `Daisy,
 
 Your account (••2291) has fallen below its maintenance requirement.
 
-Margin call: US$6,804.12
-Due: September 11, 2026
+Margin call: A$6,804.12
+Due: 11 September 2026
 Largest position: QLXS (Quelix Systems Inc.)
 
 If the call is not met, we may sell securities in your account without further notice.
@@ -218,7 +229,24 @@ Kestrel Trade`,
       think: 'A margin call. She borrowed money to buy more of whatever QLXS is.'
     },
     {
-      id: 'd-mail-mum', owner: 'daisy', from: '妈妈', to: '黛黛', date: '2026-08-28 23:36',
+      id: 'd-mail-gamble', owner: 'daisy', from: 'Bowline Bank', to: 'Daisy Lin', date: '2026-03-25 08:30',
+      subject: 'We noticed some payments from your savings',
+      body: `Hi Daisy,
+
+We noticed four payments this week from your savings account, TUITION – DO NOT TOUCH (••6610), to TIDEWATER EXCH. This business may offer gambling services.
+
+19 March   A$1,500.00
+21 March   A$2,000.00
+22 March   A$2,500.00
+24 March   A$4,000.00
+
+If you made these payments, you don't need to do anything. If you'd like to stop payments like these, you can turn on our gambling block in the app at any time.
+
+Bowline Bank`,
+      think: 'Ten thousand dollars in a week, out of her tuition. The week after she went home for that banquet.'
+    },
+    {
+      id: 'd-mail-mum', owner: 'daisy', from: '妈妈', to: '黛黛', date: '2026-08-28 16:36',
       subject: '(no subject)',
       body: `黛黛：
 
@@ -253,58 +281,66 @@ A note from Keiko: "Mochi the cat visits most afternoons. Please do not feed him
       think: 'She booked it the same night I paid her.'
     },
     {
-      id: 'd-mail-bank', owner: 'daisy', from: 'Bowline Bank', to: 'Daisy Lin', date: '2026-06-04 01:18',
+      id: 'd-mail-bank', owner: 'daisy', from: 'Bowline Bank', to: 'Daisy Lin', date: '2026-06-03 14:18',
       subject: 'Your transfer is complete',
       body: `Hi Daisy,
 
 Your transfer is complete.
 
 From: TUITION – DO NOT TOUCH (Savings ••6610)
-To: Kestrel Trade brokerage (••2291)
-Amount: US$31,200.00
-Date: June 3, 2026
+To: Kestrel Trade (••2291)
+Amount: A$31,200.00
+Date: 3 June 2026
 
-Didn't make this transfer? Call us right away at the number on the back of your card.
+Didn't make this transfer? Call us straight away on the number on the back of your card.
 
 Bowline Bank`,
       think: '"Tuition: do not touch." She named the account herself. Then she touched it.'
     },
     {
-      id: 'd-mail-courier', owner: 'daisy', from: 'Kite Express', to: 'Daisy', date: '2024-08-12 16:40',
-      subject: 'Delivered: your parcel to Shenzhen',
+      id: 'd-mail-courier', owner: 'daisy', from: 'Kite Express', to: 'Daisy', date: '2024-08-12 08:40',
+      subject: 'Delivered: your parcel to Guangzhou',
       body: `Your parcel KE 3390 1852 CN has been delivered.
 
 Recipient: 林国栋
-Address: 广东省深圳市福田区银杏苑7栋2101
+Address: 广东省广州市天河区银杏苑7栋2101
 Signed for by: 林国栋
 
 Thank you for choosing Kite Express.`,
-      tr: 'Recipient: Lin Guodong, her dad. Address: Flat 2101, Building 7, Ginkgo Court, Futian District, Shenzhen, Guangdong.',
-      think: 'Her parents\u2019 flat in Shenzhen. Her dad signed for it himself.'
+      tr: 'Recipient: Lin Guodong, her dad. Address: Flat 2101, Building 7, Ginkgo Court, Tianhe District, Guangzhou, Guangdong.',
+      think: 'Her parents\u2019 flat in Guangzhou. Her dad signed for it himself.'
     }
   ],
 
   history: [
-    { id: 'hist-police', at: '2026-11-21 09:40', title: 'can police look for an adult who left the us voluntarily', site: 'Wayfinder Search', think: 'She was checking whether anyone could come after her.' },
-    { id: 'hist-sevis', at: '2026-11-21 09:52', title: 'sevis terminated failure to enroll can i still fly out', site: 'Wayfinder Search' },
-    { id: 'hist-cancel-number', at: '2026-11-21 10:05', title: 'Cancel your line', site: 'Corvo Mobile: My account' },
+    { id: 'hist-police', at: '2026-11-21 09:40', title: 'can police look for an adult who left australia voluntarily', site: 'Wayfinder Search', think: 'She was checking whether anyone could come after her.' },
+    { id: 'hist-sevis', at: '2026-11-21 09:52', title: 'coe cancelled student visa can i still fly out of australia', site: 'Wayfinder Search' },
+    { id: 'hist-cancel-number', at: '2026-11-22 00:05', title: 'Cancel your service', site: 'Corvo Mobile: My account', think: 'Cancelled at five past midnight, my time. She\u2019d just landed in Hong Kong.' },
     {
-      id: 'hist-skypier', at: '2026-11-22 09:31', title: 'Airport ferry to Shekou (Shenzhen): timetable and tickets', site: 'Pearl Delta Ferries',
+      id: 'hist-skypier', at: '2026-11-22 00:31', title: 'Airport ferry to Shekou (Shenzhen): timetable and tickets', site: 'Pearl Delta Ferries',
       page: `Hong Kong International Airport to Shekou Port
 First sailing 09:00. Journey about 30 minutes.
 Transferring straight from your flight? You don't need to pass through Hong Kong immigration.`,
-      think: 'The airport ferry to Shekou. Straight off the plane and over to Shenzhen, without ever setting foot in Hong Kong.'
+      think: 'The airport ferry to Shekou. Straight off the plane and over the border, without ever setting foot in Hong Kong.'
     },
-    { id: 'hist-taxi-futian', at: '2026-11-22 13:15', title: '蛇口港 到 福田 打车 多少钱', tr: 'Taxi from Shekou Port to Futian: how much?', site: 'Wayfinder Search', think: 'Futian. That\u2019s where her parents live.' },
+    { id: 'hist-taxi-futian', at: '2026-11-22 01:40', title: '蛇口港 到 广州天河 怎么走', tr: 'Shekou Port to Tianhe, Guangzhou: how do I get there?', site: 'Wayfinder Search', think: 'Tianhe, in Guangzhou. That\u2019s where her parents live.' },
     {
-      id: 'hist-qlxs-1', at: '2026-11-23 01:22', title: 'QLXS stock price', site: 'Wayfinder Finance',
+      id: 'hist-qlxs-1', at: '2026-11-22 14:22', title: 'QLXS stock price', site: 'Wayfinder Finance',
       page: `Quelix Systems Inc. (QLXS)
 4.12 USD   −0.73 (−15.05%) at Friday's close
 6 months: −61.4%`
     },
-    { id: 'hist-qlxs-forum', at: '2026-11-23 01:30', title: 'QLXS: is it over? (bagholders thread)', site: 'Tickerboard' },
     {
-      id: 'hist-eraser', at: '2026-11-24 03:05', title: '日本代购 KIERU 白色橡皮 1块', tr: 'Japan buying service: KIERU white eraser, 1 piece', site: 'Pebble Market', loose: true,
+      id: 'hist-qlxs-forum', at: '2026-11-22 14:30', title: 'QLXS: is it over? (bagholders thread)', site: 'Tickerboard',
+      page: `QLXS: is it over? (bagholders thread)
+1,204 replies
+
+Pinned: Quantum chips are the next ten-bagger. Daily tips in our group: join with code YIFAN0318
+
+Latest: bought more at 4.12. averaging down. it's quantum, it HAS to come back`
+    },
+    {
+      id: 'hist-eraser', at: '2026-11-23 16:05', title: '日本代购 KIERU 白色橡皮 1块', tr: 'Japan buying service: KIERU white eraser, 1 piece', site: 'Pebble Market', loose: true,
       page: `日本代购 · KIERU 白色橡皮 · 1块
 ¥2,880
 大阪直邮 · 同城面交
@@ -315,19 +351,19 @@ Posted direct from Osaka · Collect in person, same city
 Rubs out clean, leaves nothing behind. If you know, you know.`,
       think: 'Two thousand eight hundred and eighty yuan, for one eraser. Posted from Osaka, but collect in person, same city?'
     },
-    { id: 'hist-partner-visa', at: '2026-11-25 15:40', title: 'australia partner visa sponsor how long do you have to stay together', site: 'Wayfinder Search', think: 'A partner visa. Daisy has PR, so she could sponsor someone. But she isn\u2019t with anyone. Is she?' },
-    { id: 'hist-chengdu', at: '2026-11-27 22:10', title: '成都 冬天 冷吗', tr: 'Is Chengdu cold in winter?', site: 'Wayfinder Search', think: 'Chengdu? Why would she care about Chengdu?' },
-    { id: 'hist-loves', at: '2026-11-28 02:30', title: 'how do you know if she really loves you', site: 'Wayfinder Search', think: 'Oh, Daisy.' },
-    { id: 'hist-refund', at: '2026-11-29 11:48', title: 'lodgely refund how long does it take', site: 'Wayfinder Search', think: 'Still waiting on the refund. My refund.' }
+    { id: 'hist-partner-visa', at: '2026-11-25 04:40', title: 'uk spouse visa sponsor how long do you have to stay married', site: 'Wayfinder Search', think: 'A spouse visa. Daisy has settled status here, so she could sponsor someone. But she isn\u2019t with anyone. Is she?' },
+    { id: 'hist-chengdu', at: '2026-11-27 11:10', title: '成都 冬天 冷吗', tr: 'Is Chengdu cold in winter?', site: 'Wayfinder Search', think: 'Chengdu? Why would she care about Chengdu?' },
+    { id: 'hist-loves', at: '2026-11-27 15:30', title: 'how do you know if she really loves you', site: 'Wayfinder Search', think: 'Oh, Daisy.' },
+    { id: 'hist-refund', at: '2026-11-29 00:48', title: 'lodgely refund how long does it take', site: 'Wayfinder Search', think: 'Still waiting on the refund. My refund.' }
   ],
 
   photos: [
-    { id: 'd-photo-cheungfun', owner: 'daisy', src: 'art/cheungfun.svg', taken: '2026-11-23 22:41', tz: 'UTC+8', place: 'Futian District, Shenzhen', caption: '', alt: 'A plate of rice-noodle rolls on a steel table at a late-night stall.', think: 'Cheung fun, at 22:41 on the 23rd, in Futian. Two days after she "went off grid".' },
+    { id: 'd-photo-cheungfun', owner: 'daisy', src: 'art/cheungfun.svg', taken: '2026-11-23 22:41', tz: 'UTC+8', place: 'Tianhe District, Guangzhou', caption: '', alt: 'A plate of rice-noodle rolls on a steel table at a late-night stall.', think: 'Cheung fun, at 22:41 on the 23rd, in Tianhe. Two days after she "went off grid".' },
     { id: 'd-photo-chart', owner: 'daisy', src: 'art/chart.svg', taken: '2026-11-23 23:14', tz: 'UTC+8', place: '', screenshot: true, caption: '', alt: 'A screenshot of a stock chart: QLXS over six months, down 61.4 per cent.', think: 'A stock chart. Minus 61.4 per cent. So that\u2019s where the tuition went.' },
-    { id: 'd-photo-nyc', owner: 'daisy', src: 'art/nyc-window.svg', taken: '2025-09-01 07:48', tz: 'UTC−4', place: 'New York', caption: 'new york new me', alt: 'A New York skyline through a rainy window.', think: 'Her first morning in New York. She sent me this one too.' },
-    { id: 'd-photo-grad', owner: 'daisy', src: 'art/grad.svg', taken: '2022-12-15 11:03', tz: 'UTC+11', place: 'Camperdown, Sydney', caption: 'we did it!!', alt: 'Two graduates in gowns and caps, seen from behind, arm in arm under a jacaranda in front of a sandstone building. One cap has a small daisy tucked into it.', think: 'Graduation. She made us wait under the jacaranda until the light was right. The daisy on her cap was my idea.' },
-    { id: 'd-photo-cake', owner: 'daisy', src: 'art/cake.svg', taken: '2019-08-14 20:12', tz: 'UTC+10', place: 'Newtown, Sydney', caption: 'happy birthday to my person', alt: 'A home-made birthday cake on a table at night, fairy lights behind. Pink icing reads "Happy Birthday Gen!" and, below it, 14.08. Five slim candles are lit.', think: 'Gen. Genny\u2019s birthday cake, then: 14 August. Daisy baked it herself, that first winter in Sydney.' },
-    { id: 'd-photo-beach', owner: 'daisy', src: 'art/beach.svg', taken: '2019-07-13 17:26', tz: 'UTC+8', place: 'Dameisha, Yantian District, Shenzhen', caption: 'w/ miss sichuan', alt: 'Two ice creams raised in a toast on a curved beach, green hills and tower blocks behind. Daisy\u2019s hand wears her thin daisy ring; the other wrist has a small chilli tattoo.', think: '"Miss Sichuan." Daisy\u2019s ex, back in Shenzhen, much older than her. Daisy has known her since school and has never once told me her real name. That\u2019s her wrist, with the chilli tattoo.' }
+    { id: 'd-photo-nyc', owner: 'daisy', src: 'art/melbourne-window.svg', taken: '2025-07-20 07:48', tz: 'UTC+10', place: 'Melbourne', caption: 'new city new me', alt: 'A rainy early morning through a window: a river, and a line of towers beyond it.', think: 'Her first morning in Melbourne. She sent me this one too.' },
+    { id: 'd-photo-grad', owner: 'daisy', src: 'art/grad.svg', taken: '2022-07-15 11:03', tz: 'UTC+1', place: 'Bloomsbury, London', caption: 'we did it!!', alt: 'Two graduates in gowns and caps, seen from behind, arm in arm under a plane tree in front of a pale stone portico. One cap has a small daisy tucked into it.', think: 'Graduation. She made us wait under the plane tree until the light was right. The daisy on her cap was my idea.' },
+    { id: 'd-photo-cake', owner: 'daisy', src: 'art/cake.svg', taken: '2019-11-12 20:12', tz: 'UTC+0', place: 'Camden, London', caption: 'happy birthday to my person', alt: 'A home-made birthday cake on a table at night, fairy lights behind. Pink icing reads "Happy Birthday Gen!" and, below it, 12.11. Five slim candles are lit.', think: 'Gen. Genny\u2019s birthday cake, then: 12 November. Daisy baked it herself, in her first term in London.' },
+    { id: 'd-photo-beach', owner: 'daisy', src: 'art/river.svg', taken: '2019-07-13 19:26', tz: 'UTC+8', place: 'Pearl River, Tianhe District, Guangzhou', caption: 'w/ miss sichuan', alt: 'Two ice creams raised in a toast by a river at dusk, a tall lit tower on the far bank. Daisy\u2019s hand wears her thin daisy ring; the other wrist has a small chilli tattoo.', think: '"Miss Sichuan." Daisy\u2019s ex, back in Guangzhou, much older than her. Daisy has known her since school and has never once told me her real name. That\u2019s her wrist, with the chilli tattoo.' }
   ],
 
   notes: [
@@ -335,25 +371,25 @@ Rubs out clean, leaves nothing behind. If you know, you know.`,
       id: 's-note-tokyo', owner: 'sandy', title: 'Tokyo', edited: '2026-11-20 21:14',
       body: `12–19 December
 
-- Flight: Sydney to Haneda, Saturday 12th, 07:55. Booked.
-- House in Yanaka: paid Daisy A$1,140 for my half (9 Oct).
+- Flight: Heathrow to Haneda, Friday 11th, 16:40. Lands Saturday 15:40. Booked.
+- House in Yanaka: paid Daisy £590 for my half (9 Oct).
 - Change some yen.
 - Ask D whether the house has a washing machine.
 - Knife street: present for Mum.`
     },
     {
-      id: 's-note-looking', owner: 'sandy', title: 'Who is looking for Daisy?', edited: '2026-12-01 01:31', hidden: true,
-      body: `- Her uni: no. Enrolment cancelled on 4 September for unpaid fees. Student record terminated on 2 October.
-- The police in New York: no. "An adult who left of her own accord."
+      id: 's-note-looking', owner: 'sandy', title: 'Who is looking for Daisy?', edited: '2026-11-30 23:29', hidden: true,
+      body: `- Her uni: won't even say whether she's a student. But her account's closed, and her own mail says the rest: warned on 3 September, enrolment cancelled on 2 October, visa reported.
+- The police in Melbourne: no. "An adult who left of her own accord."
 - Her parents: ?
 - Genny: says no. Knows things she shouldn't.
 - Me.`
     },
     {
-      id: 'd-note-before', owner: 'daisy', title: 'before', edited: '2026-11-21 14:02',
+      id: 'd-note-before', owner: 'daisy', title: 'before', edited: '2026-11-21 10:02',
       lock: {
         hint: 'my person',
-        codes: ['1408', '0814'],
+        codes: ['1211', '1112'],
         wrong: {
           '1029': 'That\u2019s her own birthday. "My person" isn\u2019t Daisy.',
           '2910': 'That\u2019s her own birthday. "My person" isn\u2019t Daisy.',
@@ -365,12 +401,12 @@ Rubs out clean, leaves nothing behind. If you know, you know.`,
 
 [x] sell the camera and the good bag
 [x] move tuition to kestrel
-[x] change JFK–HND to HKG, one way
+[x] change MEL–HND to HKG, one way
 [x] cancel the yanaka house, refund to my card. S still thinks we're doing tokyo. tell her later
 [ ] tell S i'm going off grid
-[ ] cancel the US number AFTER landing
+[ ] cancel the AU number AFTER landing
 [ ] don't tell G. G will know anyway
-[ ] M says she'll meet me at the pier`,
+[ ] M says she'll meet me at the station`,
       think: 'A list. She planned every step, and I was one of the steps.'
     },
     {
@@ -385,7 +421,7 @@ Rubs out clean, leaves nothing behind. If you know, you know.`,
       think: 'She was excited. In October she was actually excited.'
     },
     {
-      id: 'd-note-proposal', owner: 'daisy', title: 'proposal: why we stay', edited: '2026-05-11 16:20',
+      id: 'd-note-proposal', owner: 'daisy', title: 'proposal: why we stay', edited: '2026-05-11 07:20',
       body: `working title: "why we stay: intermittent reward in close relationships"
 
 RQ: why do people stay with partners who are unreliable?
@@ -399,51 +435,51 @@ TODO: email supervisor about the ethics form`,
   ],
 
   /* Moments: Sandy sees a post only if its author is her friend, it falls inside the author's window,
-     and only the likes and comments of people who are her friends too. "at" is Sydney time. */
+     and only the likes and comments of people who are her friends too. "at" is London time. */
   moments: [
     {
       id: 'm-genny-kimberley', who: 'genny', at: '2026-09-20 19:40',
-      text: 'off to the kimberley tomorrow. 12 weeks at a remote clinic, no signal. be good everyone, see you in december',
+      text: 'off to the kimberley tomorrow. 12 weeks of placement at a remote clinic. no signal, so don\u2019t bother. back in december',
       photos: [{ src: 'art/kimberley.svg', alt: 'A packed duffel bag and a pair of work boots on a bedroom floor in lamplight. A lanyard with a blank ID card lies across the bag, and a boarding pass for Broome is tucked under one strap.' }],
       likes: ['guin'],
-      comments: [{ who: 'guin', text: 'Go and be brilliant. I\u2019ll keep the basil alive.' }],
+      comments: [{ who: 'guin', text: 'Go and be brilliant, you absolute star! I\u2019ll keep the basil alive, I promise.' }],
       think: 'The Kimberley. So that\u2019s where she\u2019s been since September.'
     },
     {
       id: 'm-genny-shift', who: 'genny', at: '2026-07-18 07:55',
-      text: 'first run of night shifts done. i have eaten nothing but vending machine crackers since tuesday. home. bed. goodbye',
+      text: 'ward placement, week six. if one more patient asks if i do massages i\u2019m walking out. home. bed. don\u2019t call',
       likes: ['guin']
     },
     {
-      id: 'm-guin-hotpot', who: 'guin', at: '2026-11-28 20:15', place: 'Haymarket, Sydney',
-      text: 'Proper Chongqing hotpot in Haymarket at last. Numbing, not just hot. The colour of that broth.',
+      id: 'm-guin-hotpot', who: 'guin', at: '2026-11-28 20:15', place: 'Chinatown, London',
+      text: 'Proper Chongqing hotpot in Chinatown at last! Numbing, not just hot. Just look at the colour of that broth. Heavenly!',
       photos: [{ src: 'art/hotpot.svg', alt: 'A split hotpot bubbling on a table, seen from above: one side dark red with chillies and peppercorns, the other a pale broth. Chopsticks rest on a small dish beside plates of sliced vegetables.' }],
       likes: ['genny']
     },
     {
       id: 'm-guin-kettles', who: 'guin', at: '2026-11-10 23:30',
-      text: 'Subtitled forty minutes of a man reviewing kettles today. Ask me anything about kettles.'
+      text: 'Subtitled forty minutes of a man reviewing kettles today. Utterly delightful. Ask me anything about kettles!'
     }
   ],
 
   questions: [
     {
-      id: 'q0-ny', q: 'Is Daisy in New York?',
-      options: ['Yes. She\u2019s just busy with her MA.', 'No. She has left the United States.', 'I can\u2019t tell yet.'],
+      id: 'q0-ny', q: 'Is Daisy in Melbourne?',
+      options: ['Yes. She\u2019s just busy with her master\u2019s.', 'No. She has left Australia.', 'I can\u2019t tell yet.'],
       answer: 1,
       proof: ['d-mail-flight', 'd-photo-cheungfun', 'hist-skypier', 'hist-taxi-futian'],
-      wrongs: { 0: 'She isn\u2019t even enrolled. Whatever is keeping her busy, it isn\u2019t the MA.', 2: 'I can tell. I just don\u2019t want to.' },
+      wrongs: { 0: 'She isn\u2019t even enrolled. Whatever is keeping her busy, it isn\u2019t the master\u2019s.', 2: 'I can tell. I just don\u2019t want to.' },
       weak: 'That\u2019s strange, but it doesn\u2019t show where she is.',
-      right: 'She flew out of New York on 21 November, a few hours after telling me she was going off grid.'
+      right: 'She flew out of Melbourne just after midnight on 22 November, two hours after telling me she was going off grid.'
     },
     {
       id: 'q0-where', q: 'Where did she go?',
-      options: ['Tokyo', 'Hong Kong', 'Shenzhen', 'Chengdu'],
-      answer: 2,
-      proof: ['d-photo-cheungfun', 'hist-skypier', 'hist-taxi-futian'],
-      wrongs: { 0: 'Tokyo was the story she told me. Her ticket says otherwise.', 1: 'She landed in Hong Kong. She didn\u2019t stay there.', 3: 'Chengdu keeps coming up, but nothing puts her there. Not yet.' },
-      weak: 'That shows she left. It doesn\u2019t show where she ended up.',
-      right: 'Shenzhen. She landed in Hong Kong and took the ferry straight over the border. Home, or what used to be home.'
+      options: ['Tokyo', 'Hong Kong', 'Shenzhen', 'Guangzhou', 'Chengdu'],
+      answer: 3,
+      proof: ['d-photo-cheungfun', 'hist-taxi-futian'],
+      wrongs: { 0: 'Tokyo was the story she told me. Her ticket says otherwise.', 1: 'She landed in Hong Kong. She didn\u2019t stay there.', 2: 'The ferry went to Shekou, in Shenzhen. She didn\u2019t stop there.', 4: 'Chengdu keeps coming up, but nothing puts her there. Not yet.' },
+      weak: 'That shows the way she went. It doesn\u2019t show where she ended up.',
+      right: 'Guangzhou. She landed in Hong Kong, took the ferry over the border, then went up to Tianhe. Home, or what used to be home.'
     },
     {
       id: 'q0-plan', q: 'Did she plan to disappear?',
@@ -452,7 +488,7 @@ TODO: email supervisor about the ethics form`,
       proof: ['d-note-before', 'd-mail-stay-cancel'],
       wrongs: { 0: 'Something may have happened since. But leaving wasn\u2019t an accident.' },
       weak: 'That\u2019s odd, but it could still have been a sudden decision.',
-      right: 'She had a list. Move the money, change the ticket, cancel the house, tell Sandy she\u2019s off grid. I was on the list.'
+      right: 'She had a list. Move the money, change the ticket, cancel the house, tell me she was going off grid. I was on the list.'
     }
   ],
 
@@ -485,26 +521,28 @@ TODO: email supervisor about the ethics form`,
     { term: '加油', reading: 'jiā yóu', lang: 'Mandarin', gloss: '"keep going", "you can do it" (literally "add oil")' },
     { term: '好自为之', reading: 'hǎo zì wéi zhī', lang: 'Mandarin', gloss: '"look after yourself": said to someone you have given up on' },
     { term: '黛黛', reading: 'Dài dai', lang: 'Mandarin', gloss: 'Daisy\u2019s family pet name, from her Chinese name 林黛' },
-    { term: '肠粉', reading: 'coeng4 fan2', lang: 'Cantonese', gloss: 'cheung fun: steamed rice-noodle rolls' },
+    { term: '肠粉', reading: 'coeng4 fan2', lang: 'Cantonese', gloss: 'cheung fun: steamed rice-noodle rolls, a Guangzhou breakfast and late-night staple' },
     { term: '橡皮', reading: 'xiàng pí', lang: 'Mandarin', gloss: 'eraser, rubber' },
     { term: '代购', reading: 'dài gòu', lang: 'Mandarin', gloss: 'a personal buying service: someone abroad buys goods and sends them home to the buyer' },
     { term: '同城面交', reading: 'tóng chéng miàn jiāo', lang: 'Mandarin', gloss: '"same city, hand over in person": no post, you meet the seller' },
     { term: '关于', reading: 'guān yú', lang: 'Mandarin', gloss: 'about, concerning' },
+    { term: '广州', reading: 'Guǎngzhōu', lang: 'Place', gloss: 'Guangzhou, the capital of Guangdong province, where Cantonese is spoken' },
+    { term: '天河', reading: 'Tiānhé', lang: 'Place', gloss: 'Tianhe, Guangzhou\u2019s newest central district' },
     { term: '深圳', reading: 'Shēnzhèn', lang: 'Place', gloss: 'Shenzhen, the city across the border from Hong Kong' },
-    { term: '福田', reading: 'Fútián', lang: 'Place', gloss: 'Futian, Shenzhen\u2019s central district' },
     { term: '蛇口', reading: 'Shékǒu', lang: 'Place', gloss: 'Shekou, a port in Shenzhen with ferries to Hong Kong airport' },
-    { term: '银杏苑', reading: 'Yínxìng Yuàn', lang: 'Place', gloss: 'Ginkgo Court, a housing estate in Futian' },
+    { term: '银杏苑', reading: 'Yínxìng Yuàn', lang: 'Place', gloss: 'Ginkgo Court, a housing estate in Tianhe' },
     { term: '成都', reading: 'Chéngdū', lang: 'Place', gloss: 'Chengdu, the capital of Sichuan province' },
     { term: '重庆', reading: 'Chóngqìng', lang: 'Place', gloss: 'Chongqing, the huge city next to Sichuan. Its dialect is close to Sichuanese.' }
   ],
 
   evidence: {
-    'daisy-killing-it': { label: 'Daisy, 30 October: "honestly the MA is going so well. i\u2019m killing it"' },
+    'daisy-killing-it': { label: 'Daisy, 29 October: "honestly uni is going so well. i\u2019m killing it"' },
     'daisy-offgrid': { label: 'Daisy, 21 November: going off grid, "tokyo soon xx"' },
+    'daisy-ran-into': { label: 'Daisy, 15 March, 17:14: "ran into someone i haven\u2019t seen in years"' },
     'genny-number': { label: 'Genny knew Daisy\u2019s number was dead' },
     'genny-tokyo': { label: 'Genny knew about Tokyo' },
     'genny-us-english': { label: 'Genny\u2019s phone is set to US English' },
-    'uni-not-enrolled': { label: 'The registrar: not enrolled this fall' },
+    'uni-not-enrolled': { label: 'The uni let slip that her student account is closed' },
     'police-adult': { label: 'The police: an adult who left; no sign of a crime' }
   },
 
@@ -523,7 +561,7 @@ TODO: email supervisor about the ethics form`,
 ~ Nine days. No reply.
 ~ No red exclamation mark when I send, so she hasn't blocked me. She just isn't answering.
 ~ She's gone quiet before. Never this long, and never two weeks before Tokyo.
-? daisy, I'm actually worried now. please just call me
+? Daisy, I'm actually worried now. Please just call me
 ? [Put the phone down and think.]
 -> c0_who
 
@@ -537,16 +575,16 @@ TODO: email supervisor about the ethics form`,
 ? Hi Genny, it's Sandy. Sorry, random one: have you heard from Daisy lately?
 ? Genny, it's Sandy. Daisy's been silent for nine days. Do you know where she is?
 genny: no. why would i {wait 5}
-genny: we don't really talk anymore
+genny: we don't talk
 ? She's not answering anyone. I'm worried. -> genny_2
 ? Sorry. I know things got weird between you two. -> genny_2b
 
 === genny_2 @genny
-genny: she does this. goes quiet, then shows up like nothing happened
+genny: she does this. goes quiet, then turns up like nothing happened. not my problem anymore
 -> genny_3
 
 === genny_2b @genny
-genny: weird is one word for it
+genny: weird. sure. call it that
 -> genny_3
 
 === genny_3 @genny
@@ -555,73 +593,75 @@ genny: her number's dead, isn't it {pin genny-number}
 ? How do you know her number's dead?
 ? [Say nothing. Wait.]
 genny: people talk {wait 4}
-genny: and aren't you two going to tokyo in december anyway {pin genny-tokyo}
+genny: and aren't you two doing tokyo in december anyway {pin genny-tokyo}
 ~ I never told Genny about Tokyo. I've barely told anyone.
 ? Who told you about Tokyo?
 ? If you hear anything, will you tell me?
-genny: look. i'm not getting dragged into whatever this is
-genny: good luck sandy
+genny: i'm not getting dragged into whatever this is
+genny: don't message me about her again
 
 # ---------- Guin, Genny's flatmate ----------
 === guin_1 @guin
-sys: I'm Genny's flatmate, Guin. {wx request}
+sys: Hiya! I'm Genny's flatmate, Guin. {wx request}
 ? [Accept the friend request.]
 sys: {wx added}
-guin: Hi Sandy. Sorry, Genny showed me your messages.
-guin: Genny isn't in a good place about Daisy. Please don't take it personally.
-guin: But I'm a bit worried too. Daisy hasn't posted anything in weeks.
+guin: Hiya Sandy! So sorry to barge in. Genny showed me your messages.
+guin: She's not in a brilliant place about Daisy at the moment, bless her. Please don't take it personally!
+guin: I'm a teeny bit worried too, though. Daisy hasn't posted a thing in weeks.
 ? Thanks, Guin. Did Genny tell you anything? {set g_ask}
 ? Sorry, how did you find me? {set g_number}
-guin: Only that they haven't spoken since last year. She won't say more than that. {if g_ask}
-guin: From Genny's phone. I should have asked her first, sorry. {if g_number}
-guin: Can I ask something odd? Did Daisy leave anything with you before she went to New York?
+guin: Only that they haven't spoken since last year. She clams up completely if I ask! {if g_ask}
+guin: From Genny's phone, I'm afraid. I really should have asked her first. Sorry! {if g_number}
+guin: Can I ask something a bit odd? Did Daisy leave anything with you before she went to Melbourne?
 ~ The box. Daisy's box is still at the top of my wardrobe.
 ? She left a box with me. -> guin_box
 ? Why do you ask? -> guin_why
 
 === guin_why @guin
 guin: Because people who plan to go quiet leave things with the people they trust.
-guin: And Daisy trusts you. She told Genny that once.
+guin: And Daisy trusts you! She told Genny so once.
 ~ That's either very kind or very strange.
 ? She did leave a box with me. -> guin_box
 
 === guin_box @guin
-guin: Anything with a screen in it? Old phones and laptops often stay signed in.
+guin: Ooh. Anything with a screen in it? Old phones and laptops often stay signed in.
 ~ Her old iPad. She said she'd never use it again.
 ? There's an old iPad.
 ? Clothes, books. And her old iPad.
-guin: Charge it. If it's still signed in to her account, it might still be syncing.
-guin: And if anything leads to Shenzhen, tell me. I'm from Chongqing, but I speak Cantonese, and I've got family in Shenzhen.
-guin: 加油。 {tr Hang in there.}
+guin: Charge it! If it's still signed in to her account, it might still be syncing.
+guin: And if anything points to Guangzhou, do tell me. I'm from Chongqing, but I did my first degree in Guangzhou, so I speak Cantonese, and my cousin's still there.
+guin: 加油！ {tr Hang in there!}
 ! reveal ipad
 ~ The charger is still in the box, wound round the iPad as if she knew I'd need it.
 
 === guin_uni @guin
-? Guin, her uni ended her student status in October. She isn't even enrolled.
-guin: Oh no. Then where has she been going every day?
-guin: Call the university when New York opens. Nine in the morning there is one in the morning here.
-guin: Ask what they've actually seen, not what the email says.
+? Guin, her uni cancelled her enrolment in October. They've even reported her visa.
+guin: Oh no, poor Daisy! Then where on earth has she been going every day?
+guin: Ring the Student Centre when their phones open. Ten o'clock in Melbourne, so eleven o'clock here.
+guin: Ask what they've actually seen, not what the email says. You've got this!
 ? I will. Thank you.
-! clock 2026-12-01 01:02
-! card Tuesday 1 December, 01:02 | New York has just opened for the day.
+! clock 2026-11-30 23:02
+! card Monday 30 November, 23:02 | In Melbourne it's Tuesday morning, and the Student Centre's phones have just opened.
 ! reveal call_uni
 ! run call_uni
 
 # ---------- Calls ----------
 === call_uni @call_uni
-sys: Calling the Office of the Registrar, University of the City of New York {wait 2}
-marcus: Registrar's office, Marcus speaking.
-? Hi. I'm calling about a student, Daisy Lin. I'm her friend, in Sydney. Nobody's heard from her in nine days.
-marcus: I'm sorry to hear that. I can't discuss a student's records with anyone but the student.
-? I don't need her records. Is she enrolled this semester?
+sys: Calling the Student Centre, University of the City of Melbourne {wait 2}
+josh: Student Centre, Josh speaking.
+? Hi. I'm calling about a student, Daisy Lin. I'm her friend, in London. Nobody's heard from her in nine days.
+josh: Oh, that's awful, sorry. I can't discuss a student's records with anyone but the student, though.
+? I don't need her records. Is she still enrolled?
 ? Has anyone seen her on campus?
-marcus: Enrollment status is directory information, so I can tell you that much.
-marcus: She isn't enrolled for the fall semester. That's really all I can say. {pin uni-not-enrolled}
-~ Not enrolled. So what was she "killing"?
+josh: I can't even confirm whether someone's a student, sorry. Privacy.
+josh: I could flag a message to her student email, if you like? Hang on. {wait 3}
+josh: Ah. No, her account's been deactivated, so that won't... {pin uni-not-enrolled}
+josh: Sorry. Forget I said that. I really can't tell you anything about her enrolment.
+~ Deactivated. Nobody deactivates the account of a student who's "killing it".
 ? Then where has she been all this time?
 ? Is there anyone who'd know more?
-marcus: I don't know, ma'am. If you think she's in danger, you should call the police.
-marcus: I hope she's OK.
+josh: I honestly don't know. If you think she's in danger, call the police.
+josh: I hope she's OK.
 sys: Call ended, 4 min
 -> uni_after
 
@@ -632,24 +672,24 @@ sys: Call ended, 4 min
 ! run call_police
 
 === call_police @call_police
-sys: Calling the police non-emergency line, New York {wait 2}
-officer: Non-emergency line. How can I help?
-? I'm calling from Sydney, Australia. My friend lives in New York, and nobody's heard from her in nine days.
-officer: OK. What's her name?
+sys: Calling the police non-emergency line, Victoria {wait 2}
+officer: Police non-emergency line. What's happened?
+? I'm calling from London. My friend lives in Melbourne, and nobody's heard from her in nine days.
+officer: Right. What's her name?
 ? Daisy Lin.
-officer: When did anyone last hear from her?
+officer: And when did anyone last hear from her?
 ? The 21st. She said she was going off grid to study. Then nothing.
-officer: Do you know where she is now? Any reason to think she's in danger?
+officer: Do you know where she is now? Any reason to think she's at risk?
 ? I think she flew to Hong Kong. Her ticket was changed to one way. {if seen:d-mail-flight} {set p_flight}
-? I don't know. Her uni says she isn't enrolled, and her number's been cut off.
-officer: Ma'am, I'm going to be straight with you.
-officer: If she got on a plane by herself, she isn't missing. She left. {if p_flight}
-officer: She's an adult. Adults are allowed to drop out and go quiet. {if !p_flight}
-officer: There's no sign of a crime, and she may not even be in our jurisdiction. {pin police-adult}
-officer: If you're worried, contact her family, or her consulate.
+? I don't know. Her uni's shut her account, and her number's been cut off.
+officer: I'll be straight with you.
+officer: If she got on a plane by herself, she isn't missing. She's left. {if p_flight}
+officer: She's an adult. Adults are allowed to drop out of uni and go quiet. {if !p_flight}
+officer: There's nothing to suggest a crime, and she may not even be in the country. {pin police-adult}
+officer: If you're worried, try her family, or her consulate.
 ? Her family won't answer either.
 ? So nobody's going to look for her?
-officer: I'm sorry, ma'am. I can take a report if you want. I can't promise anyone will act on it.
+officer: I'm sorry. I can take a report if you want, but I can't promise anyone will act on it.
 ? [Thank the officer and hang up.]
 sys: Call ended, 6 min
 ~ An adult who left of her own accord. Not missing. Just gone.

@@ -161,9 +161,9 @@
   /* avatars are things, never faces */
   const DAISY_PETALS = Array.from({ length: 12 }, (_, i) => `<ellipse rx="3" ry="7.6" transform="rotate(${i * 30}) translate(0 -8.4)"/>`).join('');
   const AV = {
-    jacaranda: ['#4c3d78', '<path d="M20 5v29" stroke="#3b6a45" stroke-width="1.6" fill="none"/><g fill="#c8b4fb"><circle cx="20" cy="9.5" r="3.4"/><circle cx="14.6" cy="13.6" r="3.2"/><circle cx="25.4" cy="13.6" r="3.2"/><circle cx="11" cy="19" r="3"/><circle cx="20" cy="17" r="3.3"/><circle cx="29" cy="19" r="3"/><circle cx="15.4" cy="23.4" r="2.9"/><circle cx="24.6" cy="23.4" r="2.9"/><circle cx="20" cy="28" r="2.6"/></g><g fill="#9a7fe8"><circle cx="17.4" cy="11.4" r="1.6"/><circle cx="23.2" cy="20.6" r="1.6"/><circle cx="13.4" cy="17.6" r="1.4"/><circle cx="26.6" cy="16.2" r="1.3"/></g>'],
+    brolly: ['#4c3d78', '<path d="M7 20A13 13 0 0133 20Q29.75 17.5 26.5 20Q23.25 17.5 20 20Q16.75 17.5 13.5 20Q10.25 17.5 7 20Z" fill="#c8b4fb"/><path d="M20 7.6V5.6" stroke="#c8b4fb" stroke-width="1.6" stroke-linecap="round"/><path d="M13.5 20Q16.75 13 20 7.6Q23.25 13 26.5 20" fill="none" stroke="#a48be8" stroke-width=".9"/><path d="M20 19.6V30.4a3 3 0 01-6 0" fill="none" stroke="#f1ecfb" stroke-width="2" stroke-linecap="round"/>'],
     daisy: ['#255b4a', `<g fill="#fbfaf4" transform="translate(20 20)">${DAISY_PETALS}</g><circle cx="20" cy="20" r="4.8" fill="#ffd23f"/><circle cx="20" cy="20" r="4.8" fill="none" stroke="#e8b41c" stroke-width=".8"/>`],
-    stetho: ['#2a6787', '<g fill="none" stroke="#e9f5fb" stroke-width="2.2" stroke-linecap="round"><path d="M12.5 8v7.5a6 6 0 0012 0V8"/><path d="M18.5 21.5v3.6a5.6 5.6 0 005.6 5.6h1.2"/></g><g fill="#e9f5fb"><circle cx="12.5" cy="7.4" r="1.7"/><circle cx="24.5" cy="7.4" r="1.7"/><circle cx="28.6" cy="30.6" r="4.2"/></g><circle cx="28.6" cy="30.6" r="1.7" fill="#2a6787"/>'],
+    kettlebell: ['#2a6787', '<path d="M13.2 21.5V15.8a6.8 6 0 0113.6 0V21.5" fill="none" stroke="#e9f5fb" stroke-width="3.8" stroke-linecap="round"/><path d="M12.35 31A9.6 9.6 0 1127.65 31Z" fill="#e9f5fb"/><path d="M14.4 24a6.4 6.4 0 013.4-3.6" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><rect x="13.6" y="30.4" width="12.8" height="2.4" rx="1.2" fill="#b9d7e6"/>'],
     quote: ['#6d2836', '<g fill="#f6e6d4"><path d="M9.5 27.5v-6.2c0-5.6 2.6-9.4 7.6-11.4l1.3 2.4c-2.8 1.5-4.3 3.6-4.5 6.1h4v9.1z"/><path d="M22 27.5v-6.2c0-5.6 2.6-9.4 7.6-11.4l1.3 2.4c-2.8 1.5-4.3 3.6-4.5 6.1h4v9.1z"/></g>'],
     case: ['#262626', '<rect x="11.5" y="5" width="17" height="30" rx="4.6" fill="#e3a23e"/><rect x="14.2" y="8" width="7.6" height="7.6" rx="2.2" fill="#262626"/><circle cx="16.4" cy="10.2" r="1.3" fill="#6a6a6a"/><circle cx="19.6" cy="13.4" r="1.3" fill="#6a6a6a"/><path d="M15 31h10" stroke="#b87b22" stroke-width="1.4" stroke-linecap="round"/>'],
     peony: ['#f3dbe1', '<path d="M8 33c3.6-6.4 8.6-8.4 12-8.4-1 4.4-5.6 8-12 8.4z" fill="#5d9361"/><path d="M32 33c-3.6-6.4-8.6-8.4-12-8.4 1 4.4 5.6 8 12 8.4z" fill="#4f8455"/><circle cx="20" cy="17.5" r="10.6" fill="#e78aa7"/><circle cx="15.6" cy="15.6" r="5.8" fill="#db6890"/><circle cx="24.4" cy="15.6" r="5.8" fill="#db6890"/><circle cx="20" cy="21" r="6" fill="#cf5282"/><circle cx="20" cy="16.4" r="3.6" fill="#b53e6b"/>'],
@@ -448,7 +448,7 @@
       <button data-act="show" data-d="phone" aria-pressed="${ui.show === 'phone'}">Phone${ui.show !== 'phone' && at.phone ? '<i class="dot" aria-label="new"></i>' : ''}</button>
       <button data-act="show" data-d="ipad" aria-pressed="${ui.show === 'ipad'}">iPad${ui.show !== 'ipad' && at.ipad ? '<i class="dot" aria-label="new"></i>' : ''}</button></div>` : '';
     return `<div class="brand">Finding Daisy</div>
-      <div class="clock"><b><i class="long">${esc(longDay)}</i><i class="short">${esc(shortDay)}</i>, ${T.hhmm(s.clock)}</b><span>${ch ? esc(`${ch.kicker}: ${ch.title}`) : ''} · Sydney</span></div>
+      <div class="clock"><b><i class="long">${esc(longDay)}</i><i class="short">${esc(shortDay)}</i>, ${T.hhmm(s.clock)}</b><span>${ch ? esc(`${ch.kicker}: ${ch.title}`) : ''} · London</span></div>
       <div class="grow"></div>${sw}
       <button class="icon-btn hint-btn" data-act="hint" aria-label="Stuck? Ask Sandy for a nudge" title="Stuck?">${icon('bulb')}</button>
       <button class="icon-btn" data-act="saves" aria-label="Saves" title="Saves">${icon('save')}</button>
@@ -795,7 +795,7 @@
   }
   function histDoc(id) {
     const d = item(id).def;
-    return `${d.site ? `<div class="urlbar">${icon('lock')}<span>${esc(d.site)}</span></div>` : ''}<h3>${rich(d.title)}</h3>${d.tr ? `<div class="tr" style="color:var(--mute)">${esc(d.tr)}</div>` : ''}<dl class="meta" style="margin-top:10px"><dt>Visited</dt><dd>${esc(fullWhen(d.at))}, Sydney time</dd></dl>${d.img ? `<div class="page-img"><img src="${esc(d.img)}" alt="${esc(d.imgAlt || '')}"></div>` : ''}${d.page ? `<div class="page">${rich(d.page)}</div>` : ''}${d.pageTr ? `<div class="page tr-block">${esc(d.pageTr)}</div>` : ''}<div class="actions">${pinBtn(id)}</div>`;
+    return `${d.site ? `<div class="urlbar">${icon('lock')}<span>${esc(d.site)}</span></div>` : ''}<h3>${rich(d.title)}</h3>${d.tr ? `<div class="tr" style="color:var(--mute)">${esc(d.tr)}</div>` : ''}<dl class="meta" style="margin-top:10px"><dt>Visited</dt><dd>${esc(fullWhen(d.at))}, London time</dd></dl>${d.img ? `<div class="page-img"><img src="${esc(d.img)}" alt="${esc(d.imgAlt || '')}"></div>` : ''}${d.page ? `<div class="page">${rich(d.page)}</div>` : ''}${d.pageTr ? `<div class="page tr-block">${esc(d.pageTr)}</div>` : ''}<div class="actions">${pinBtn(id)}</div>`;
   }
   function photoDoc(id) {
     const d = item(id).def;
@@ -910,7 +910,7 @@
     'Where did you get stuck, if anywhere?',
     'Who do you think sent the recalled messages, and why?',
     'What do you think the white eraser is?',
-    'Whose birthday do you think 14 August is?',
+    'Whose birthday do you think 12 November is?',
     'Was any clue unfair, or too obvious?',
     'Did the chat app feel like a real phone? What broke the spell, if anything?',
     'Would you play Chapter 3? What do you most want to find out?'

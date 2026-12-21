@@ -8,8 +8,9 @@ desktop.ini
 .vscode/
 .idea/
 
-# local settings and secrets
+# local settings and secrets, and Claude Code's working copies
 .claude/settings.local.json
+.claude/worktrees/
 .env
 .env.*
 

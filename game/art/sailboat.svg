@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="A promoter's logo: a small white sailboat on a deep blue circle, over two curling waves, with a gold sun behind the sail.">
+<defs>
+<radialGradient id="bg" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#dde5ef"/></radialGradient>
+<linearGradient id="disc" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#2a6fc0"/><stop offset="1" stop-color="#0f2f63"/></linearGradient>
+<linearGradient id="jib" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e4f6"/></linearGradient>
+<clipPath id="in"><circle cx="300" cy="296" r="196"/></clipPath>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<ellipse cx="300" cy="512" rx="170" ry="22" fill="#2b3c55" opacity=".18" filter="url(#sh)"/>
+<circle cx="300" cy="296" r="212" fill="none" stroke="#1d5fae" stroke-width="4" opacity=".22"/>
+<circle cx="300" cy="296" r="196" fill="url(#disc)"/>
+<g clip-path="url(#in)">
+<circle cx="384" cy="196" r="30" fill="#f2c14e"/>
+<circle cx="384" cy="196" r="46" fill="#f2c14e" opacity=".18"/>
+<path d="M120 432q30-20 60 0t60 0t60 0t60 0t60 0t60 0t60 0V520H120Z" fill="#0c2752" opacity=".55"/>
+<path d="M120 432q30-20 60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
+<path d="M90 470q30-18 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+</g>
+<path d="M302 150V376" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+<path d="M310 160Q372 250 418 356H310Z" fill="#ffffff"/>
+<path d="M294 186V356H206Q246 282 294 186Z" fill="url(#jib)"/>
+<path d="M302 150L338 160L302 170Z" fill="#f2c14e"/>
+<path d="M190 374H414L388 410Q302 424 216 410Z" fill="#ffffff"/>
+<path d="M216 410Q302 424 388 410L382 418Q302 432 222 418Z" fill="#c9d9ee"/>
+</svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="A home-made birthday cake on a table at night. White icing with piped pink writing: Happy Birthday Gen! and below it 14.08. Five slim lit candles, fairy lights glowing in the dark behind, and a few pieces of confetti.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="A home-made birthday cake on a table at night. White icing with piped pink writing: Happy Birthday Gen! and below it 12.11. Five slim lit candles, fairy lights glowing in the dark behind, and a few pieces of confetti.">
 <defs>
 <linearGradient id="wl" x2="0" y2="1"><stop offset="0" stop-color="#2c1b1c"/><stop offset="1" stop-color="#150d0d"/></linearGradient>
 <linearGradient id="tb" x2="0" y2="1"><stop offset="0" stop-color="#3c251b"/><stop offset="1" stop-color="#1e120d"/></linearGradient>
@@ -42,11 +42,11 @@
 <g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-weight="800" text-anchor="middle" stroke-linejoin="round">
 <g fill="#6e1634" stroke="#6e1634" opacity=".25">
 <text transform="translate(302 509) scale(1 .8)" font-size="38" stroke-width="2">Happy Birthday Gen!</text>
-<text transform="translate(302 606) scale(1 .8)" font-size="112" stroke-width="3">14.08</text>
+<text transform="translate(302 606) scale(1 .8)" font-size="112" stroke-width="3">12.11</text>
 </g>
 <g fill="#b42a5c" stroke="#b42a5c">
 <text transform="translate(300 506) scale(1 .8)" font-size="38" stroke-width="2">Happy Birthday Gen!</text>
-<text transform="translate(300 602) scale(1 .8)" font-size="112" stroke-width="3">14.08</text>
+<text transform="translate(300 602) scale(1 .8)" font-size="112" stroke-width="3">12.11</text>
 </g>
 </g>
 <g>

@@ -68,7 +68,7 @@ Sandy's phone has a home screen with the Phone, WeeChat, Mail and Notes apps in 
 
 - Four tabs: **Chats** (newest first, with red unread counts), **Contacts** (A to Z), **Discover** (Moments) and **Me** (Sandy's card, Favourites, which is the case board, plus Saves and Settings).
 - **No read receipts.** Sandy never knows whether a message was read. "Typing…" shows in the title bar while someone writes.
-- **Avatars are objects, never faces:** a jacaranda flower for Sandy, a daisy for Daisy, a stethoscope for Genny, and so on.
+- **Avatars are objects, never faces:** an umbrella for Sandy, a daisy for Daisy, a kettlebell for Genny, and so on.
 - Tap a name at the top of a chat, or an avatar, to open that person's **profile**: their own nickname, WeeChat ID, region, "What's Up" line and Moments.
 - **Moments** are posts with photos, likes and comments. As in the real thing, Sandy only sees likes and comments from her own contacts, and each person chooses how far back friends can see (three days, a month, six months or everything).
 - A **long press or right click** on a message opens a menu: Copy, Favourite (pins it to the case board), Translate (shows the English) and Convert to text (for voice messages).
@@ -206,22 +206,22 @@ Triggers make things happen when a condition becomes true. Each fires once.
 Each person in `people` looks like this:
 
 ```
-mandy: { name: 'Mandy', nick: 'Mandy', wxid: 'gen_0814', region: 'Chengdu, Sichuan', regionZh: '四川 成都', sign: '巴适', signTr: 'Sichuanese: nice and easy, just right', avatar: 'chilli', moments: '3d', lang: 'zh' }
+mandy: { name: 'Mandy', nick: 'Mandy', wxid: 'gen_1112', region: 'Chengdu, Sichuan', regionZh: '四川 成都', sign: '巴适', signTr: 'Sichuanese: nice and easy, just right', avatar: 'chilli', moments: '3d', lang: 'zh' }
 ```
 
 | Field | What it is |
 |---|---|
 | `name` | What Sandy has saved them as. It shows in chats and lists. |
 | `nick`, `nickTr` | Their own WeeChat nickname (shown on the profile when it differs from `name`), and its English. |
-| `wxid` | Their WeeChat ID. It can be a clue: Mandy's is `gen_0814`. |
+| `wxid` | Their WeeChat ID. It can be a clue: Mandy's is `gen_1112`. |
 | `region`, `regionZh` | Where their profile says they are, in English and in Chinese. |
 | `sign`, `signTr` | Their "What's Up" line, and its English. |
-| `avatar` | One of the drawn objects: `jacaranda`, `daisy`, `stetho`, `quote`, `case`, `peony`, `chilli` or `blank` (the grey default). New ones go in `ui.js`, as objects, never faces. |
+| `avatar` | One of the drawn objects: `brolly`, `daisy`, `kettlebell`, `quote`, `case`, `peony`, `chilli` or `blank` (the grey default). New ones go in `ui.js`, as objects, never faces. |
 | `moments` | How far back friends can see their Moments: `'3d'`, `'1m'`, `'6m'` or `'all'`. |
 | `lang: 'zh'` | The lines the app writes for them, such as "I've accepted your friend request", are in Chinese. |
 | `me: true` | Sandy. |
 
-People who only appear in calls (`marcus`, `officer`) need only a `name`.
+People who only appear in calls (`josh`, `officer`) need only a `name`.
 
 ## 10. Items
 
@@ -243,7 +243,7 @@ A **lock** (the iPad, or a note) looks like this:
 ```
 lock: {
   hint: 'my person',
-  codes: ['1408', '0814'],
+  codes: ['1211', '1112'],
   wrong: {
     '1029': 'That\u2019s her own birthday. "My person" isn\u2019t Daisy.',
     '*': 'Not that. "My person." Who did Daisy call her person?',
@@ -296,7 +296,7 @@ lock: {
 - **No emojis** anywhere: text, art or file names. The check treats an emoji as an error. The chat app has no emoji button either.
 - **No real brands.** Shops, airlines, banks, products and the art are all made up. The one exception is the chat app's name, WeeChat, a deliberate play on WeChat chosen on 22 December 2026. No logo or wording is copied from a real app.
 - Everything the game itself says (menus, cards, Sandy's thoughts, the case board) is in **British English**, with dates as day month year.
-- Characters keep **their own voices**. Genny's US spelling is a clue: never "correct" it. US institutions write "enroll" and "canceled". Daisy writes in lower case.
+- Characters keep **their own voices**, and they should sound nothing alike. Genny is curt and cold, in lower case with US spelling (a clue: never "correct" it). Daisy is lower case, sweet on the surface and passive-aggressive underneath, and says "honestly" just before she lies. Guin is relentlessly cheerful, with British spelling, proper capitals and exclamation marks. Sandy writes in sentence case. The Melbourne university, Daisy's bank and the loan apps write Australian English.
 - Every Chinese line gets a `{tr ...}` rendering, and dialect words go in the dictionary.
 - Mark Cantonese, Sichuanese and Chongqing lines with a `# REVIEW: ...` comment above them. The check lists them all, so they can go to a native speaker in one batch.
 
@@ -308,9 +308,13 @@ lock: {
 | ch1, `c1_guin` | Guin: 莫得, 晓得不. That's Sichuanese. People in Chongqing say it too... | Is Guin's comment on usage accurate? |
 | ch1, `c1_guin` | Guin: 我叫佢帮手。 | Natural Cantonese from someone from Chongqing? |
 | ch1, `c1_addr` | Carl: ok 搞掂。晚点同你讲 | Mandarin with Cantonese mixed in |
-| ch1, `mandy_1` | The whole of Mandy's conversation | Sichuanese and Cantonese mixed: does it sound like a Chengdu woman who has lived in Shenzhen for years? |
+| ch1, `mandy_1` | The whole of Mandy's conversation | Sichuanese and Cantonese mixed: does it sound like a Chengdu woman who has lived in Guangzhou for years? |
 | ch1, `guin_mandy` | Guin on how Mandy writes 佢 | Is the observation plausible? |
-| ch2, `c2_carl_1` and `c2_carl_2` | Carl's lines, including 黛黛, 躲债 and 猜的嘛 bro | Does he sound like a young man raised in Shenzhen? Would he call Daisy 黛黛? |
+| ch2, `c2_carl_1` and `c2_carl_2` | Carl's lines, including 黛黛, 躲债 and 猜的嘛 bro | Does he sound like a young man raised in Guangzhou? Would he call Daisy 黛黛? |
+| ch2, `c2_carl_slip` and `c2_carl_after` | Carl's message sent to the wrong chat (Mandy要的那三个，钱转她了 / 叫她嘴巴紧点 / S姐说这礼拜就这样), then 发错了 bro。群里的，别管哈 and 生意群 bro 手机壳的 lol | Is this how someone would write to a group, and then cover for it? |
+| ch1, `c1_addr` and `carl_bar` | Carl: 今晚加班，明天下班过去; 说她也不上班，天天来喝，也不知道钱哪来的 | Natural for a young man in Guangzhou? |
+| ch1, history | The forum post 【有偿】英国永居 担保配偶签证 价格面议 and its replies; the betting app's page (潮汐体育, 邀请码, 首充翻倍) | Natural forum and promotion wording? Is 英国永居 what people call UK settlement? |
+| ch2, history | The promoter's page (一帆 · 财经内参 · 体育, 量子芯片概念股, 爆仓了怎么办？加群一对一指导) | Natural wording for a tips account? |
 | ch2, `c2_guin_2` | Guin on 懂的都懂 and 擦得干净，什么都不留 | Is this how people talk about drugs online? |
 | ch2, history | The forum thread about 白色橡皮, the KIERU shop page, the enforcement record | Natural forum slang (蹦迪, 迷药, 断片)? Correct legal terms (被执行人, 保证人, 限制高消费)? |
 | ch1 and ch2, profiles | Mum's nickname 岁月静好 and line 家和万事兴; Mandy's 巴适; Carl's 手机壳 批发零售 代发 ok la | Do they fit the people? |

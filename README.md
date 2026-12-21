@@ -1,6 +1,6 @@
 # Finding Daisy
 
-A found-phone mystery game. You play Sandy, in Sydney, looking for her friend Daisy, who has gone silent. You have Sandy's phone, Daisy's old iPad, and a few people who may not be telling you everything. You chat in WeeChat, a made-up messaging app that works like the ones people in China use every day. You dig through mail, browser history, photos and Moments, and answer questions on a case board.
+A found-phone mystery game. You play Sandy, in London, looking for her friend Daisy, who has gone silent in Melbourne. You have Sandy's phone, Daisy's old iPad, and a few people who may not be telling you everything. You chat in WeeChat, a made-up messaging app that works like the ones people in China use every day. You dig through mail, browser history, photos and Moments, and answer questions on a case board.
 
 Chapters 0 to 2 are playable, about an hour in all. The game is plain HTML, CSS and JavaScript, with no build step and no packages.
 
