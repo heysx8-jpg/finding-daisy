@@ -75,6 +75,8 @@ async function launch(port) {
       await sleep(wait);
     },
     has: sel => b.js(`!!document.querySelector(${JSON.stringify(sel)})`),
+    // a finger: touchStart and touchEnd at a point on the page (needs --phone)
+    async touch(type, x, y) { await send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); },
     async until(expr, ms = 6000) {
       for (const t0 = Date.now(); Date.now() - t0 < ms;) { if (await b.js(expr)) return; await sleep(100); }
       throw new Error('Timed out waiting for: ' + expr);
@@ -167,11 +169,31 @@ async function launch(port) {
     await step('start and chapter card', async () => { await b.click('[data-act=new]'); await dismissCard('02-chapter-card'); await sleep(300); await b.shot('03-home'); });
     await step('Daisy\'s chat, and the message menu', async () => {
       await openThread('daisy'); await b.shot('04-daisy-thread');
-      // a right click (or a long press) on a message opens its menu
+      // a right click on a message opens its menu
       await b.js(`(()=>{const e=[...document.querySelectorAll('#phone .bubble[data-act=menu]')].pop(); const r=e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+5,clientY:r.top+5})); return true;})()`);
       await b.until(`!!document.querySelector('#phone .pmenu')`); await b.shot('05-menu');
       await b.click('#phone .pmenu [data-act=m-copy]');
       if (await b.has('#phone .pmenu')) throw new Error('the menu stayed open');
+      if (PHONE) {
+        // with a finger: a tap opens the menu and another closes it; holding opens it too, and
+        // neither the lift nor the tap Safari may send after it closes it again
+        const last = `[...document.querySelectorAll('#phone .bubble[data-act=menu]')].pop()`;
+        const pt = await b.js(`(()=>{const e=${last}; e.scrollIntoView({block:'center'}); const r=e.getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)};})()`);
+        const tap = async () => { await b.touch('touchStart', pt.x, pt.y); await sleep(60); await b.touch('touchEnd'); await sleep(350); };
+        await tap();
+        if (!await b.has('#phone .pmenu')) throw new Error('a tap on a message did not open its menu');
+        await tap();
+        if (await b.has('#phone .pmenu')) throw new Error('a second tap did not close the menu');
+        await b.touch('touchStart', pt.x, pt.y); await sleep(700);
+        if (!await b.has('#phone .pmenu')) throw new Error('holding a message did not open its menu');
+        await b.touch('touchEnd'); await sleep(300);
+        if (!await b.has('#phone .pmenu')) throw new Error('lifting the finger closed the menu');
+        await b.js(`${last}.click(); true`); await sleep(200);
+        if (!await b.has('#phone .pmenu')) throw new Error('the tap after a hold closed the menu');
+        await b.shot('05b-held-menu');
+        await b.click('#phone .pmenu [data-act=m-copy]');
+        if (await b.has('#phone .pmenu')) throw new Error('the menu stayed open after a hold');
+      }
       await chooseAll();
     });
     await step('Genny, and a voice message', async () => {

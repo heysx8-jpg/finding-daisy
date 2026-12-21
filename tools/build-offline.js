@@ -28,6 +28,8 @@ let html = read('index.html');
 // web fonts can't load offline, and waiting for them can hold up the page on in-flight wi-fi:
 // the game falls back to fonts the phone already has
 html = html.replace(/[ \t]*<link rel="preconnect"[^>]*>\r?\n?/g, '').replace(/[ \t]*<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>\r?\n?/g, '');
+// a single file can't go on a home screen as an app, and its icon and manifest are separate files
+html = html.replace(/[ \t]*<link rel="(?:apple-touch-icon|manifest)"[^>]*>\r?\n?/g, '');
 // (replacements use functions, so a "$" in the code is copied as it is)
 html = html.replace('<link rel="stylesheet" href="style.css">', () => '<style>\n' + read('style.css') + '\n</style>');
 html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => asScript(withArt(read(src), src), src));

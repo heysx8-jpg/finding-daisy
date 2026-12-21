@@ -96,6 +96,13 @@ button { cursor: pointer; }
 .pin-btn.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-edge); }
 
 /* ---------- app frame ---------- */
+/* a phone turned sideways: the game is a phone held upright, so it asks for that */
+.rotate { display: none; }
+@media (hover: none) and (orientation: landscape) and (max-height: 500px) {
+  .rotate { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: var(--bg); color: var(--ink); text-align: center; }
+  .rotate svg { color: var(--accent); }
+  .rotate p { margin: 0; font-size: 17px; }
+}
 .app { height: 100%; display: flex; flex-direction: column; position: relative; }
 .top {
   flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 16px;
@@ -615,6 +622,7 @@ select.proof { width: 100%; min-height: 44px; border-radius: 10px; border: 1px s
 .sv-btns .btn { min-height: 40px; padding: 8px 12px; }
 .warn { color: #ffb4a8; margin: 8px 0; }
 textarea.code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11.5px; height: 110px; word-break: break-all; }
+@media (hover: none) { textarea.code { font-size: 16px; } }
 
 /* banners and toasts */
 .banners { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100% - 20px)); pointer-events: none; }

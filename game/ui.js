@@ -1343,7 +1343,44 @@
     const sc = img.closest('[data-stick]');
     if (sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight - img.offsetHeight < 80) sc.scrollTop = sc.scrollHeight;
   }, true);
+  /* On a touch screen, holding a message opens its menu, as in the apps Ninan is modelled on.
+     Safari on the iPhone never sends contextmenu for a held finger, so the hold is timed here.
+     Opening the menu repaints the chat, which detaches the node under the finger, and the rest
+     of that touch then goes only to that node: so its listeners sit on the node itself. */
+  let held = false;      // a hold has just opened the menu: the tap its lift may send is not a tap
+  let holding = false;   // and the finger that held is still down
+  document.addEventListener('touchstart', e => {
+    held = false;
+    const node = e.target, b = e.touches.length === 1 && node.closest && node.closest('[data-act="menu"]');
+    if (!b) return;
+    const x0 = e.touches[0].clientX, y0 = e.touches[0].clientY;
+    const timer = setTimeout(() => {
+      const now = b.isConnected ? b : (document.elementFromPoint(x0, y0) || document.body).closest('[data-act="menu"]');
+      if (!now || now.dataset.t !== b.dataset.t || now.dataset.k !== b.dataset.k || now.dataset.seg !== b.dataset.seg) return;
+      held = holding = true;
+      openMenu(now);
+    }, 450);
+    const done = ev => {
+      clearTimeout(timer);
+      if (holding) {
+        if (ev.type === 'touchend' && ev.cancelable) ev.preventDefault();
+        setTimeout(() => { held = false; }, 600);
+      }
+      holding = false;
+      node.removeEventListener('touchmove', move);
+      node.removeEventListener('touchend', done);
+      node.removeEventListener('touchcancel', done);
+    };
+    const move = ev => {
+      const t = ev.touches[0];
+      if (!holding && t && Math.hypot(t.clientX - x0, t.clientY - y0) > 10) done(ev);
+    };
+    node.addEventListener('touchmove', move, { passive: true });
+    node.addEventListener('touchend', done);
+    node.addEventListener('touchcancel', done);
+  }, { passive: true });
   document.addEventListener('click', e => {
+    if (held && e.target.closest('[data-act="menu"]')) { held = false; return; }
     const b = e.target.closest('[data-act]');
     // a tap anywhere outside an open message menu closes it
     if (ui.menu && !e.target.closest('.pmenu')) {
@@ -1365,7 +1402,7 @@
     e.preventDefault();
     openMenu(b);
   });
-  ['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (ui.menu && !e.target.closest('.pmenu')) { ui.menu = null; schedule(); } }, { passive: true }));
+  ['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (ui.menu && !holding && !e.target.closest('.pmenu')) { ui.menu = null; schedule(); } }, { passive: true }));
   document.addEventListener('change', e => {
     const tg = e.target, a = tg.dataset && tg.dataset.act;
     if (a !== 'opt' && a !== 'proof') return;

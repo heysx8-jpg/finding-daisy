@@ -10,6 +10,8 @@ Every word in the game lives in three files: `game/content/ch0.js` (Chapter 0, "
 | `game/art/*.svg` | The drawn "photos" and the title image | Yes, in any vector editor (Inkscape, Figma, Illustrator) |
 | `game/index.html` | Loads the files in order | Only to add a chapter (see section 14) |
 | `game/engine.js`, `saves.js`, `ui.js`, `style.css` | The engine, the saves, the screens and the look | No need |
+| `game/icon.svg`, `icon-180.png`, `icon-512.png`, `manifest.webmanifest` | The icon a phone shows when the game is added to its home screen (drawn in `icon.svg`, saved as the two PNGs), and the name and colours that go with it | Only to change the icon |
+| `index.html` and `.nojekyll`, at the top of the project | The website's front door, which sends visitors to `game/`, and a blank file that tells GitHub Pages to serve every file exactly as it is | No: keep both |
 | `tools/check-content.js` | Checks your writing for mistakes | Run it after every change |
 | `tools/browser-playthrough.js` | Plays Chapters 0 to 2 through in a real browser, then tries the saves | Run it before sharing a new version |
 | `tools/fixtures/pilot-save-ch1.json` | A game saved by the pilot, part-way through Chapter 1. The browser check loads it to make sure old saves still work | No |
@@ -47,6 +49,8 @@ The last line reads `Result: OK` when there's nothing to fix.
 **In a real browser too.** If Chrome or Edge is installed, serve the game (section 2), then run `node tools/browser-playthrough.js`. It plays Chapters 0 to 2 through the actual screens, taking every step a player would. Then it saves to a slot (and checks that saving over a full slot asks first), loads a log point, refuses a damaged save code and loads a good one, switches to light screens and Chinese labels, and loads the pilot's saved game. It reports anything that breaks or any error in the browser, and saves screenshots to `tools/playthrough-shots/`. Add `--phone` to test on a phone screen with touch, or give a width and height, for example `node tools/browser-playthrough.js http://127.0.0.1:8765/ 400 820`. The script follows the story's order of events, so if you move events around, update its steps to match.
 
 ## 4. The offline copy
+
+**With internet, use the website instead:** https://heysx8-jpg.github.io/finding-daisy/ (GitHub Pages, served from the `main` branch). It updates a minute or two after each push. On an iPhone, open it in Safari; to play full screen, tap Share, then Add to Home Screen. A phone held sideways is asked to turn upright, because the game is a phone held upright.
 
 For playing with no internet (on a flight, say), `node tools/build-offline.js` builds `dist/finding-daisy-offline.html`. It's one file of about 500 KB with the styles, scripts and drawings inside, and it never reaches the internet. It uses the phone's own fonts in place of the web fonts, so the handwriting looks a little different. **Rebuild it after every change**, as it doesn't update itself.
 

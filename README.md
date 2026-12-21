@@ -8,6 +8,14 @@ Chapters 0 to 2 are playable, about an hour in all. The game is plain HTML, CSS 
 
 ## Play it
 
+**In a browser: https://heysx8-jpg.github.io/finding-daisy/**
+
+It works on a computer, a tablet or a phone held upright, and every push to `main` updates it a minute or two later. On an iPhone, open the link in Safari. To play full screen with its own icon, tap Share, then Add to Home Screen, and play from the icon.
+
+The game saves itself in the browser as you play. Safari can clear a website's saves if you don't visit it for a week or so, but a Home Screen icon keeps its own. Before a long break, keep a save code too: tap the save icon at the top, then Copy a save code.
+
+Other ways to play:
+
 - **From the folder:** open `game/index.html` in a browser. It needs the internet only for its fonts.
 - **Served:** run `python -m http.server 8765 --directory game` from this folder, then open `http://127.0.0.1:8765/`.
 - **Offline:** `dist/finding-daisy-offline.html` is the whole game in one file that never goes online, for a phone on a flight, say. `docs/how-to-edit.md` (section 4) explains how to get it onto a phone.
@@ -28,7 +36,8 @@ The tools need Node 22 or later; the browser playthrough also needs Chrome or Ed
 
 | Path | What it is |
 |---|---|
-| `game/` | The game: `index.html`, the engine, saves, screens and styles, the chapters in `content/`, and the drawings in `art/` |
+| `game/` | The game: `index.html`, the engine, saves, screens and styles, the chapters in `content/`, the drawings in `art/`, and the home-screen icon |
+| `index.html` | The website's front door: it sends visitors to `game/` |
 | `tools/` | The content check, the browser playthrough, the offline builder, and a save from the pilot used by the tests |
 | `dist/` | The one-file offline copy |
 | `docs/how-to-edit.md` | How to write and check the story |

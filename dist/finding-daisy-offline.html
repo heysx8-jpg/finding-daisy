@@ -6,6 +6,9 @@
 <title>Finding Daisy</title>
 <meta name="claude:search" content="Finding Daisy is a found-phone mystery game, Chapters 0 to 2. You play Sandy in Sydney, searching for her friend Daisy, who went silent in New York: you chat in a Chinese-style messaging app with contact cards, voice messages, recalled messages and Moments, dig through mail, browser history and photos on Daisy's old iPad, and answer questions on a case board. It shows Sandy's phone and the iPad side by side in dark mode with daisy-yellow accents, saves at log points, and has a dictionary for the Cantonese and Sichuanese lines.">
 <meta name="theme-color" content="#0d1716">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finding Daisy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 /* Finding Daisy · style.css
    The game around the devices keeps a fixed night palette: deep green-black, petal white, daisy yellow.
@@ -105,6 +108,13 @@ button { cursor: pointer; }
 .pin-btn.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-edge); }
 
 /* ---------- app frame ---------- */
+/* a phone turned sideways: the game is a phone held upright, so it asks for that */
+.rotate { display: none; }
+@media (hover: none) and (orientation: landscape) and (max-height: 500px) {
+  .rotate { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: var(--bg); color: var(--ink); text-align: center; }
+  .rotate svg { color: var(--accent); }
+  .rotate p { margin: 0; font-size: 17px; }
+}
 .app { height: 100%; display: flex; flex-direction: column; position: relative; }
 .top {
   flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 10px 6px 16px;
@@ -624,6 +634,7 @@ select.proof { width: 100%; min-height: 44px; border-radius: 10px; border: 1px s
 .sv-btns .btn { min-height: 40px; padding: 8px 12px; }
 .warn { color: #ffb4a8; margin: 8px 0; }
 textarea.code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11.5px; height: 110px; word-break: break-all; }
+@media (hover: none) { textarea.code { font-size: 16px; } }
 
 /* banners and toasts */
 .banners { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100% - 20px)); pointer-events: none; }
@@ -702,6 +713,7 @@ textarea.copy-src { width: 100%; min-height: 110px; border-radius: 10px; border:
 <p>This game needs JavaScript, and the app showing this page has it switched off.</p>
 <p>On an iPhone, the Files app's preview can't run games: open the file in an app that runs web pages, such as Documents by Readdle. On Android, open it with Chrome.</p>
 </div></noscript></div>
+<div class="rotate"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><p>Turn your phone upright to play.</p></div>
 <script>
 /* Finding Daisy · engine.js
    The rules of the game, with no page code: the chat-script parser, game state,
@@ -4723,7 +4735,44 @@ sys: {wx pat} {wait 3}
     const sc = img.closest('[data-stick]');
     if (sc && sc.scrollHeight - sc.scrollTop - sc.clientHeight - img.offsetHeight < 80) sc.scrollTop = sc.scrollHeight;
   }, true);
+  /* On a touch screen, holding a message opens its menu, as in the apps Ninan is modelled on.
+     Safari on the iPhone never sends contextmenu for a held finger, so the hold is timed here.
+     Opening the menu repaints the chat, which detaches the node under the finger, and the rest
+     of that touch then goes only to that node: so its listeners sit on the node itself. */
+  let held = false;      // a hold has just opened the menu: the tap its lift may send is not a tap
+  let holding = false;   // and the finger that held is still down
+  document.addEventListener('touchstart', e => {
+    held = false;
+    const node = e.target, b = e.touches.length === 1 && node.closest && node.closest('[data-act="menu"]');
+    if (!b) return;
+    const x0 = e.touches[0].clientX, y0 = e.touches[0].clientY;
+    const timer = setTimeout(() => {
+      const now = b.isConnected ? b : (document.elementFromPoint(x0, y0) || document.body).closest('[data-act="menu"]');
+      if (!now || now.dataset.t !== b.dataset.t || now.dataset.k !== b.dataset.k || now.dataset.seg !== b.dataset.seg) return;
+      held = holding = true;
+      openMenu(now);
+    }, 450);
+    const done = ev => {
+      clearTimeout(timer);
+      if (holding) {
+        if (ev.type === 'touchend' && ev.cancelable) ev.preventDefault();
+        setTimeout(() => { held = false; }, 600);
+      }
+      holding = false;
+      node.removeEventListener('touchmove', move);
+      node.removeEventListener('touchend', done);
+      node.removeEventListener('touchcancel', done);
+    };
+    const move = ev => {
+      const t = ev.touches[0];
+      if (!holding && t && Math.hypot(t.clientX - x0, t.clientY - y0) > 10) done(ev);
+    };
+    node.addEventListener('touchmove', move, { passive: true });
+    node.addEventListener('touchend', done);
+    node.addEventListener('touchcancel', done);
+  }, { passive: true });
   document.addEventListener('click', e => {
+    if (held && e.target.closest('[data-act="menu"]')) { held = false; return; }
     const b = e.target.closest('[data-act]');
     // a tap anywhere outside an open message menu closes it
     if (ui.menu && !e.target.closest('.pmenu')) {
@@ -4745,7 +4794,7 @@ sys: {wx pat} {wait 3}
     e.preventDefault();
     openMenu(b);
   });
-  ['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (ui.menu && !e.target.closest('.pmenu')) { ui.menu = null; schedule(); } }, { passive: true }));
+  ['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, e => { if (ui.menu && !holding && !e.target.closest('.pmenu')) { ui.menu = null; schedule(); } }, { passive: true }));
   document.addEventListener('change', e => {
     const tg = e.target, a = tg.dataset && tg.dataset.act;
     if (a !== 'opt' && a !== 'proof') return;
