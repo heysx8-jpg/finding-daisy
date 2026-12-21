@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="A seller's product photo: a small white block half out of a blue paper sleeve printed KIERU and 消しゴム, on a plain white background.">
+<defs>
+<radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8ebee"/></radialGradient>
+<linearGradient id="st" x1="0" y1="1" x2=".1" y2="0"><stop offset="0" stop-color="#2763c8"/><stop offset="1" stop-color="#3f82e2"/></linearGradient>
+<linearGradient id="et" x1="0" y1="1" x2=".1" y2="0"><stop offset="0" stop-color="#f7f8f9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<radialGradient id="vg" r=".75"><stop offset=".6" stop-color="#5a6370" stop-opacity="0"/><stop offset="1" stop-color="#5a6370" stop-opacity=".16"/></radialGradient>
+<filter id="sb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="11"/></filter>
+<filter id="cb" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+</defs>
+<rect width="600" height="600" fill="url(#bg)"/>
+<g transform="rotate(-8 300 310) translate(300 310) scale(1.1) translate(-222 30)">
+<path d="M8 36H429L456-52 32-50Z" fill="#46505e" opacity=".32" filter="url(#sb)"/>
+<path d="M2 26H179M179 31H419" stroke="#55606e" stroke-width="5" opacity=".45" filter="url(#cb)"/>
+<path d="M179 2.4L203.4-89.1V-61.2L179 30.3Z" fill="#1b3f80"/>
+<g stroke="#ccd3da" stroke-width="1.5" stroke-linejoin="round">
+<path d="M0 0L22.4-84V-58.8L0 25.2Z" fill="#eef1f4"/>
+<path d="M0 0H220V25.2H0Z" fill="#e1e5e9"/>
+<path d="M0 0H220L242.4-84H22.4Z" fill="url(#et)"/>
+</g>
+<path d="M3 1.5H180" stroke="#fff" stroke-width="2"/>
+<path d="M179 2.4H419V30.3H179Z" fill="#1d4fa3"/>
+<path d="M179 2.4H419L443.4-89.1H203.4Z" fill="url(#st)"/>
+<path d="M203.4-89.1L179 2.4V30.3" fill="none" stroke="#e6eefb" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M180 3.6H418" stroke="#9cc0f2" stroke-width="1.6" opacity=".8"/>
+<path d="M190 18H408" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+<g transform="matrix(1 0 -.2 .75 179 2.4)" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" text-anchor="middle" fill="#fff">
+<path d="M14-6V-116M226-6V-116" stroke="#fff" stroke-width="2" opacity=".75"/>
+<text x="123" y="-46" font-size="54" font-weight="800" letter-spacing="6">KIERU</text>
+<text x="121" y="-11" font-size="26" font-weight="600" letter-spacing="5" fill="#dfeafc">消しゴム</text>
+</g>
+</g>
+<rect width="600" height="600" fill="url(#vg)"/>
+</svg>

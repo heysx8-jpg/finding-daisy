@@ -1,0 +1,111 @@
+# Finding Daisy: roadmap
+
+Where things stand on 22 December 2026, and the work left between Chapters 0 to 2 and the full game. The chapter outlines below are proposals for you to rewrite. The truth they build towards is in `story-bible.md`.
+
+## Where the game is
+
+| | Chapter 0, "Delivered" | Chapter 1, "Home visit" | Chapter 2, "Yulin" |
+|---|---|---|---|
+| Status | Playable, checked | Playable, checked | Playable, checked (new) |
+| Words | About 3,900 English words, 230 Chinese characters | About 2,300 English words, 850 Chinese characters | About 2,350 English words, 540 Chinese characters |
+| Scenes | 15 | 13 | 13 |
+| Case-board questions | 3 | 3 | 3, plus one loose end |
+| Lines for native-speaker review | 1 | 5 | 3 |
+
+- **Engine and interface:** done. Sandy's phone now runs **Ninan** (呢喃), a made-up chat app laid out like the ones people in China use: chat list, contacts, profiles, Moments, voice messages with Convert to text, contact cards, friend requests, recalled messages, pats, red "!" bounces, and a long-press menu. Dark screens by default, light screens and Chinese labels in Settings. Daisy's iPad has an iPadOS-style home screen, and its copy of the chat app is logged out. Also: locked notes, the case board with loose ends, hints, the dictionary, a dev panel.
+- **Saves:** the game saves itself, keeps a log point at each chapter start and time card (the last ten), and has three save slots and save codes. On claude.ai, saves are also kept in the player's private storage there, so they survive a cleared browser. Games saved by the pilot still load; one saved in the middle of a scene that has since changed restarts its chapter.
+- **Art:** sixteen drawings (the title image and fifteen in-game pictures), seven of them new for this version.
+- **Offline copy:** `dist/finding-daisy-offline.html`, one file that plays with no internet. Rebuild it with `node tools/build-offline.js` after any change.
+- **Tested:** the content check passes, and both of its automatic playthroughs reach the end of Chapter 2 from a new game, and from each of four games saved by the pilot. `tools/browser-playthrough.js` plays all three chapters through the real screens, then tries the saves, the light theme and a pilot save. It ran with no errors at 390 px (phone, with touch) and 1280 px wide, and from the offline file with the network switched off.
+
+## Step 1: playtest Chapters 0 to 2 (now)
+
+1. Send the link to 5–8 playtesters, ideally a mix: some who read Chinese, some who don't, at least one Cantonese or Sichuanese speaker, and someone who uses Chinese chat apps every day.
+2. The finale card asks seven questions and fills in the play time, hints used and wrong answers. Ask testers to copy it back to you.
+3. Things to watch for:
+   - where people get stuck (the iPad passcode, the locked note, the address for Carl, adding Mandy from her contact card, and opening Mandy's profile in Chapter 2 are the likely spots);
+   - whether players suspect Guin after the recalled messages, as intended;
+   - whether players read the "Gen" cake as Genny's, and whether anyone links `gen_0814` to it before Chapter 3;
+   - whether the Genny-is-Guin traces stay quiet enough (the cake that isn't lopsided, the missing voice messages, Genny liking a post with "no signal");
+   - what players think the white eraser is;
+   - whether the chat app feels like a real phone, and what breaks the spell;
+   - how long a chapter takes (the plan was about 20 minutes each).
+4. Get the lines marked `# REVIEW` and the other Chinese in `how-to-edit.md`, section 13, checked by a native speaker.
+
+## Step 2: decisions only you can make
+
+From the bible's "Material still to fill in", in the order the chapters need them:
+
+| Decision | Needed for |
+|---|---|
+| How Carl knows the name 黛黛 (proposal: from Mandy, who knew the Lins well enough to be paid off by them) | Chapter 3 |
+| How Guin's AI agent gives itself away, and a made-up name for the AI service | Chapters 3–4 |
+| Sailor: her name, job, and why she plays the "game" | Chapter 3 |
+| The Unicorn case: who, and what happened three years earlier | Chapter 3 |
+| Mandy: how she knew Daisy during Daisy's school years, and whether 根 works for "Gen" (her real name, 跟弟, is only in the bible so far) | Chapter 3 |
+| Genny: uni or school friend? (pilot: uni) | Chapter 4 |
+| Guin: where she learned Cantonese (proposal: her first degree in Guangzhou) | Chapter 4 |
+| Where Daisy overdoses (proposal: a hotel in Chengdu) | Chapter 4 |
+| Sandy: home city, how much dialect she follows, her honest feelings about Daisy | All, and ending 5 |
+| The rating and content warnings | Release |
+| A Chinese-language version, or not | Release |
+
+## Step 3: write Chapters 3 to 5
+
+Each chapter is one content file (`game/content/ch3.js` and so on), about 20–25 minutes of play with three case-board questions, following `how-to-edit.md`. For each chapter:
+
+1. Update the bible: timeline, clue map, cast.
+2. Draft the script, items, questions, hints and dictionary.
+3. Run the check until it's clean; play it through in the browser.
+4. Mark dialect lines `# REVIEW` and send them for review.
+5. Brief the illustrations (Step 5).
+
+**Chapter 2, "Yulin"** (4 to 12 December), as written: the iPad is dark. Sandy searches Yulin in Guangxi herself; Mandy's profile (Chengdu) and Guin's "there are a few Yulins" point to the neighbourhood in Chengdu. Carl calls Daisy 黛黛, a name only her family uses, and keeps steering Sandy to Guangxi. "Genny" won't take a call, has stopped sending voice messages, and remembers the 14 August cake as lopsided when it isn't; Guin, asked straight, says Genny's birthday is 9 March. The white eraser turns out to be a drug sold as stationery (KIERU, 消える, "to vanish"), and Sandy fears Daisy was drugged. Daisy's father turns up in an enforcement record as the guarantor of a ¥3.86 million loan. Sandy chooses whether to fly to Tokyo, and on 12 December someone holding Daisy's phone pats her. (It is her mum: Chapter 3 can let that out.)
+
+**Proposed outlines (yours to change):**
+
+- **Chapter 3, "The game"**. The money trail leads past Daisy to Sailor: the quantum-stock hype and betting promotions in Daisy's feeds, and the affiliate links behind them. The Unicorn case shows it has happened before. Carl's part in the "chance" meeting with Mandy at Lao Rong (his March post from there). `gen_0814` and the cake: 14 August is Mandy's birthday, and "Gen" is what Daisy calls her. The eraser was Daisy's own habit, begun with Mandy. Guin works out that her sister is behind it and starts to pull away from Sandy. "Genny" slips into British spelling once (#23). Questions: Who steered Daisy into the stock? Who set up the reunion? Whose birthday is 14 August?
+- **Chapter 4, "Yunnan"**. Mandy's account comes back to life (it's Guin now) and sends Sandy evidence that Daisy has died in Yunnan (#18). The slip is 哈儿 (Chongqing) where a Chengdu speaker would say 瓜娃子 (#24). The real Genny comes back from her placement and has sent none of it (#28). The Lins stay silent, and the 2021 payment to Mandy comes out. Questions: Is Daisy dead? Who sent the Yunnan evidence? What has "Genny" been all along?
+- **Chapter 5, "Finding Daisy"**. Sandy traces Daisy to a private rehab in Yulin, Chengdu. The final case-board question, "Who is responsible for what happened to Daisy?", leads to one of the six endings in the bible.
+
+## Step 4: engine work for the full game
+
+Each item builds on what's there:
+
+1. **Endings:** a final question that takes several answers (who is responsible), plus a running tally of Sandy's cold or self-interested choices for ending 5, then an epilogue card for each ending.
+2. **New kinds of evidence:** a team account's usage dashboard for the AI service (with made-up branding), and a "Genny" message-time chart for the impossible-hours clue.
+3. **Chapter select** after finishing. Log points cover part of this already.
+4. **Accessibility pass:** screen-reader labels on every control, full keyboard play, a contrast check, a larger-text setting.
+5. **Extend `tools/browser-playthrough.js`** with each new chapter, so the whole game can still be played automatically through the real screens before every release.
+
+## Step 5: art
+
+- About 6–8 new illustrations a chapter, in the same flat, warm night style: no faces, real brands or logos, and no readable real-world text.
+- Done for this version: the Kimberley (Genny's placement), hotpot, Carl's phone cases, Lao Rong's neon, the KIERU eraser, a Yulin street in Chengdu and a Guangxi rental listing; the cake now reads "Gen" and the title image's bubbles are green.
+- Planned subjects: the AI dashboard, Sailor's promotion feed, the Unicorn case, the Yunnan "evidence", the rehab's gate, and an image for each ending.
+- Optional: title art for each chapter.
+
+## Step 6: audio (optional)
+
+- Notification and typing sounds, a soft room tone for Sandy's flat at night, a different tone for each chapter.
+- All original or properly licensed, with a mute setting, and nothing that plays by itself before the player has interacted.
+
+## Step 7: before release
+
+1. **Sensitivity read** for drugs, overdose, gambling, debt, blackmail, family estrangement and mental health, by someone with lived or professional experience.
+2. **Support pointer:** check and add helpline details for the main audiences (for example Australia, mainland China and the US) on the content note and the finale.
+3. **Native-speaker review** of every Chinese line (Mandarin, Cantonese, Sichuanese, Chongqing dialect).
+4. **Spelling pass:** British English everywhere except the characters' own voices (Genny, US institutions).
+5. **Names pass:** every company, app and product made up and checked against real ones. In the pilot, the stock was renamed QLXS (Quelix Systems) because QLTS is a real ticker; the chat app is called Ninan (呢喃) because 燕语 and 啾啾 are already the names of real apps.
+6. **Full playtest** of the whole game, both automatic playthroughs, and every ending reached at least once.
+7. **Credits and licences:** fonts (Inter and Caveat, both under the SIL Open Font License), art and audio.
+8. **Hosting:** the game is a private link, plus the offline file. Decide where the full game lives (a shared link, your own site or a games storefront) and who can see it. A copy on your own website could also install to a phone's home screen and work offline without extra apps, which claude.ai links can't do.
+
+## Order of work
+
+1. Playtest Chapters 0 to 2 and fix what testers find.
+2. Make the Step 2 decisions for Chapter 3.
+3. Build the endings engine (Step 4.1), so later chapters can track the choices that matter for the endings.
+4. Write Chapters 3, 4 and 5, with their art.
+5. Audio, the accessibility pass and the sensitivity read.
+6. The release checks, then publish.

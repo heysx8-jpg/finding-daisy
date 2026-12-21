@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Rows of brightly coloured phone cases laid out on a white table under a ring light, with a handwritten price list taped beside them.">
+<defs>
+<radialGradient id="tb" cx=".45" cy=".42" r=".75"><stop offset="0" stop-color="#fdfcf9"/><stop offset=".6" stop-color="#efebe4"/><stop offset="1" stop-color="#cfc7bb"/></radialGradient>
+<radialGradient id="rg" gradientUnits="userSpaceOnUse" cx="300" cy="-330" r="470"><stop offset=".72" stop-color="#fffdf6" stop-opacity="0"/><stop offset=".8" stop-color="#fffdf6" stop-opacity=".9"/><stop offset="1" stop-color="#fffdf6" stop-opacity="0"/></radialGradient>
+<radialGradient id="vg" r=".75"><stop offset=".6" stop-color="#2a221c" stop-opacity="0"/><stop offset="1" stop-color="#2a221c" stop-opacity=".5"/></radialGradient>
+<filter id="sb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="gb" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+<pattern id="dw" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="#fff"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></pattern>
+<pattern id="dy" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3.2" fill="#ffd23f"/><circle cx="12" cy="12" r="3.2" fill="#ffd23f"/></pattern>
+<pattern id="sw" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="6" height="14" fill="#fff" fill-opacity=".85"/></pattern>
+<pattern id="sg" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><rect width="5" height="14" fill="#3f7d18" fill-opacity=".8"/></pattern>
+<pattern id="sh" width="12" height="14" patternUnits="userSpaceOnUse"><rect width="12" height="6" fill="#fff" fill-opacity=".85"/></pattern>
+<rect id="cs" width="78" height="150" rx="14"/>
+<clipPath id="cc"><use href="#cs"/></clipPath>
+<path id="m1" d="M-10 28C30 6 46 60 90 36M-10 84C22 104 58 58 90 98M-10 136C38 112 50 156 90 138"/>
+<path id="m2" d="M-10 40C30 18 50 72 90 48M-10 96C25 114 60 74 90 112M-10 124C40 104 54 146 90 128"/>
+<g id="hl"><rect x="8" y="8" width="30" height="34" rx="9" fill="#efebe4" stroke="#000" stroke-opacity=".22" stroke-width="2"/><path d="M60 6L74 20V60L30 146H12Z" fill="#fff" opacity=".14"/><path d="M2 128C18 100 52 90 76 96" fill="none" stroke="#fff" stroke-width="5" opacity=".5"/><rect x="1.5" y="1.5" width="75" height="147" rx="13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></g>
+<path id="sq" d="M0 0C3-10 8-12 9-5C10 2 6 6 10 3C14 0 16-10 19-8C22-6 18 2 22 1C26 0 28-9 31-7C34-5 30 3 35 1C40-1 41-11 45-9C48-7 44 1 48 1C52 1 55-6 60-4"/>
+</defs>
+<rect width="600" height="600" fill="url(#tb)"/>
+<g filter="url(#sb)" fill="#3a2e26" opacity=".3">
+<use href="#cs" x="39" y="83"/><use href="#cs" x="131" y="83"/><use href="#cs" x="223" y="83"/><use href="#cs" x="315" y="83"/>
+<use href="#cs" x="39" y="249"/><use href="#cs" x="131" y="249"/><use href="#cs" x="223" y="249"/><use href="#cs" x="315" y="249"/>
+<use href="#cs" x="39" y="415"/><use href="#cs" x="131" y="415"/><use href="#cs" x="223" y="415"/><use href="#cs" x="315" y="415"/>
+<rect x="434" y="176" width="146" height="220" transform="rotate(4 507 286)"/>
+</g>
+<g transform="translate(36 78)"><use href="#cs" fill="#ff5c9e"/><use href="#hl"/></g>
+<g transform="translate(128 78)"><use href="#cs" fill="#ffc928"/><use href="#cs" fill="url(#dw)"/><use href="#hl"/></g>
+<g transform="translate(220 78)"><use href="#cs" fill="#1fb3ab"/><use href="#cs" fill="url(#sw)"/><use href="#hl"/></g>
+<g transform="translate(312 78)"><use href="#cs" fill="#b99cf2"/><g clip-path="url(#cc)" fill="none" stroke-linecap="round"><use href="#m1" stroke="#fff" stroke-width="11" opacity=".85"/><use href="#m2" stroke="#6b4bc8" stroke-width="3" opacity=".7"/></g><use href="#hl"/></g>
+<g transform="translate(36 244)"><use href="#cs" fill="#ff8a3d"/><use href="#cs" fill="url(#sh)"/><use href="#hl"/></g>
+<g transform="translate(128 244)"><use href="#cs" fill="#7fdcc4"/><g clip-path="url(#cc)" fill="none" stroke-linecap="round"><use href="#m2" stroke="#fff" stroke-width="12" opacity=".85"/><use href="#m1" stroke="#1d8a7c" stroke-width="3" opacity=".7"/></g><use href="#hl"/></g>
+<g transform="translate(220 244)"><use href="#cs" fill="#e8343c"/><use href="#cs" fill="url(#dw)"/><use href="#hl"/></g>
+<g transform="translate(312 244)"><use href="#cs" fill="#4f9dff"/><use href="#hl"/></g>
+<g transform="translate(36 410)"><use href="#cs" fill="#a8dc4c"/><use href="#cs" fill="url(#sg)"/><use href="#hl"/></g>
+<g transform="translate(128 410)"><use href="#cs" fill="#ffb299"/><use href="#hl"/></g>
+<g transform="translate(220 410)"><use href="#cs" fill="#283c8c"/><use href="#cs" fill="url(#dy)"/><use href="#hl"/></g>
+<g transform="translate(312 410)"><use href="#cs" fill="#f8a8ca"/><g clip-path="url(#cc)" fill="none" stroke-linecap="round"><use href="#m1" stroke="#fff" stroke-width="10" opacity=".9"/><use href="#m2" stroke="#d9a540" stroke-width="3" opacity=".8"/></g><use href="#hl"/></g>
+<g transform="translate(430 170) rotate(4)">
+<rect width="146" height="220" fill="#fffdf6"/>
+<path d="M10 86H136M10 130H136M10 174H136" stroke="#8fb0d6" stroke-width="1.5" opacity=".6"/>
+<g fill="none" stroke="#23306b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<use href="#sq" transform="translate(18 36) scale(1.4 1.2)"/>
+<path d="M16 48C50 44 90 46 118 43"/>
+<use href="#sq" x="14" y="80"/><use href="#sq" transform="translate(14 124) scale(.85 1)"/><use href="#sq" transform="translate(14 168) scale(1.1 1)"/>
+</g>
+<g fill="none" stroke="#cf2f2a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<path transform="translate(88 82)" d="M0-20C0-28 16-30 16-20C16-12 2-6 0 0H17M42-28H29L27-15C34-19 43-16 43-8C43 0 31 2 26-3"/>
+<path transform="translate(88 126)" d="M1-25C6-30 16-28 15-21C14-16 8-15 6-15C12-15 17-12 17-7C17 0 5 2 0-3M33-28C25-28 24-18 24-13C24-5 27 0 33 0C39 0 42-6 42-14C42-22 39-28 33-28Z"/>
+<path transform="translate(88 170)" d="M1-25C6-30 16-28 15-21C14-16 8-15 6-15C12-15 17-12 17-7C17 0 5 2 0-3M33-15C26-15 26-28 33-28C40-28 40-15 33-15C25-15 24 0 33 0C42 0 41-15 33-15Z"/>
+</g>
+<g fill="#fff" fill-opacity=".6" stroke="#bdb5a8" stroke-opacity=".7"><rect x="-22" y="-10" width="56" height="20" transform="rotate(-35 6 0)"/><rect x="112" y="-10" width="56" height="20" transform="rotate(35 140 0)"/></g>
+</g>
+<g filter="url(#gb)"><circle cx="300" cy="-330" r="372" fill="none" stroke="#fff" stroke-width="40"/></g>
+<circle cx="300" cy="-330" r="392" fill="none" stroke="#2b2a2e" stroke-width="14"/>
+<circle cx="300" cy="-330" r="372" fill="none" stroke="#fffef8" stroke-width="26"/>
+<circle cx="300" cy="-330" r="372" fill="none" stroke="#e4f0ff" stroke-width="4" opacity=".8"/>
+<rect width="600" height="600" fill="url(#rg)" opacity=".5"/>
+<rect width="600" height="600" fill="url(#vg)"/>
+</svg>

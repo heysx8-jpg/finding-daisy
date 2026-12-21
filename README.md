@@ -1,0 +1,37 @@
+# Finding Daisy
+
+A found-phone mystery game. You play Sandy, in Sydney, looking for her friend Daisy, who has gone silent. You have Sandy's phone, Daisy's old iPad, and a few people who may not be telling you everything. You chat in Ninan, a made-up messaging app that works like the ones people in China use every day. You dig through mail, browser history, photos and Moments, and answer questions on a case board.
+
+Chapters 0 to 2 are playable, about an hour in all. The game is plain HTML, CSS and JavaScript, with no build step and no packages.
+
+**Content note:** a missing person, debt and gambling, drug use, the fear that someone was drugged without knowing, blackmail, and a family cutting someone off. Nothing is shown explicitly.
+
+## Play it
+
+- **From the folder:** open `game/index.html` in a browser. It needs the internet only for its fonts.
+- **Served:** run `python -m http.server 8765 --directory game` from this folder, then open `http://127.0.0.1:8765/`.
+- **Offline:** `dist/finding-daisy-offline.html` is the whole game in one file that never goes online, for a phone on a flight, say. `docs/how-to-edit.md` (section 4) explains how to get it onto a phone.
+
+## Change it
+
+Every word of the story is in `game/content/ch0.js`, `ch1.js` and `ch2.js`. `docs/how-to-edit.md` explains the script format. After a change:
+
+```
+node tools/check-content.js        # finds mistakes and plays the story through twice
+node tools/browser-playthrough.js  # plays it through the real screens in Chrome or Edge (serve the game first)
+node tools/build-offline.js        # rebuilds dist/finding-daisy-offline.html
+```
+
+The tools need Node 22 or later; the browser playthrough also needs Chrome or Edge.
+
+## What's where
+
+| Path | What it is |
+|---|---|
+| `game/` | The game: `index.html`, the engine, saves, screens and styles, the chapters in `content/`, and the drawings in `art/` |
+| `tools/` | The content check, the browser playthrough, the offline builder, and a save from the pilot used by the tests |
+| `dist/` | The one-file offline copy |
+| `docs/how-to-edit.md` | How to write and check the story |
+| `docs/roadmap.md` | Where the game stands, and what's next |
+| `docs/story-bible.md` | The truth of the story. **It gives away the whole mystery.** |
+| `Game-Daisy.md` | The original story notes (spoilers too) |

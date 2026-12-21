@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Night at the entrance of a residential compound in Shenzhen, photographed with a phone flash. A metal sliding gate, a lit security booth with a guard's silhouette, a ginkgo tree in yellow leaf and tall residential blocks behind. On the notice board by the gate a red-bordered paper notice reads 已售, 7栋 2101, 安居地产.">
+<defs>
+<linearGradient id="sk" x2="0" y2="1"><stop offset="0" stop-color="#0a111c"/><stop offset="1" stop-color="#262c38"/></linearGradient>
+<pattern id="wn" width="22" height="24" patternUnits="userSpaceOnUse"><rect width="22" height="24" fill="#1a2231"/><rect x="6" y="7" width="10" height="11" fill="#253144"/></pattern>
+<radialGradient id="lg"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="bw" x2="0" y2="1"><stop offset="0" stop-color="#ffeab4"/><stop offset="1" stop-color="#efc171"/></linearGradient>
+<linearGradient id="gd" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#22262c"/></linearGradient>
+<radialGradient id="fl"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="fo" gradientUnits="userSpaceOnUse" cx="185" cy="600" r="520"><stop offset=".35" stop-color="#05080c" stop-opacity="0"/><stop offset="1" stop-color="#05080c" stop-opacity=".55"/></radialGradient>
+<radialGradient id="vg" r=".75"><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-opacity=".55"/></radialGradient>
+<path id="lf" d="M0 0C-9-5-13-15-9-22Q-4-19 0-22Q4-19 9-22C13-15 9-5 0 0ZM0 0V7"/>
+</defs>
+<rect width="600" height="800" fill="url(#sk)"/>
+<ellipse cx="300" cy="520" rx="420" ry="130" fill="#6a5440" opacity=".22"/>
+<g fill="url(#wn)">
+<path d="M20 520V96H60V70H150V96H200V520Z"/>
+<path d="M228 520V44H262V20H352V44H392V520Z"/>
+<path d="M410 520V124H450V100H545V124H590V520Z"/>
+</g>
+<g fill="#000" opacity=".28"><rect x="170" y="96" width="30" height="424"/><rect x="362" y="44" width="30" height="476"/><rect x="560" y="124" width="30" height="396"/></g>
+<g fill="#ffd27a">
+<rect x="50" y="127" width="10" height="11"/><rect x="116" y="151" width="10" height="11"/><rect x="160" y="199" width="10" height="11"/><rect x="72" y="175" width="10" height="11"/>
+<rect x="270" y="79" width="10" height="11"/><rect x="336" y="103" width="10" height="11"/><rect x="292" y="175" width="10" height="11"/><rect x="358" y="223" width="10" height="11"/><rect x="248" y="295" width="10" height="11"/><rect x="314" y="319" width="10" height="11"/><rect x="380" y="367" width="10" height="11"/>
+<rect x="446" y="151" width="10" height="11"/><rect x="512" y="175" width="10" height="11"/><rect x="556" y="247" width="10" height="11"/><rect x="468" y="271" width="10" height="11"/><rect x="534" y="319" width="10" height="11"/>
+</g>
+<g fill="#cfe3ff"><rect x="314" y="151" width="10" height="11"/><rect x="490" y="223" width="10" height="11"/><rect x="94" y="103" width="10" height="11"/></g>
+<rect y="520" width="600" height="100" fill="#3a414b"/>
+<rect y="514" width="600" height="10" fill="#58606b"/>
+<path d="M0 548H600M0 576H600M40 524V620M120 524V620M200 524V620M520 524V620" stroke="#2d333b" stroke-width="2"/>
+<rect x="260" y="486" width="190" height="156" fill="#0e131a"/>
+<g fill="#9aa4ae">
+<rect x="260" y="480" width="190" height="12"/><rect x="260" y="556" width="190" height="7"/><rect x="260" y="628" width="190" height="12"/>
+</g>
+<path d="M272 492V628M286 492V628M300 492V628M314 492V628M328 492V628M342 492V628M356 492V628M370 492V628M384 492V628M398 492V628M412 492V628M426 492V628M440 492V628" stroke="#a9b3bd" stroke-width="4"/>
+<path d="M274 492V628M302 492V628M330 492V628M358 492V628M386 492V628M414 492V628" stroke="#dfe6ec" stroke-width="1.5"/>
+<rect x="238" y="452" width="24" height="196" fill="#6b7480"/><rect x="448" y="452" width="22" height="196" fill="#5f6873"/>
+<rect x="236" y="444" width="28" height="10" fill="#8a939e"/><rect x="446" y="444" width="26" height="10" fill="#7d8691"/>
+<path d="M240 444V430H260V444Z" fill="#2a2f36"/>
+<circle cx="250" cy="436" r="120" fill="url(#lg)"/>
+<rect x="241" y="432" width="18" height="10" rx="2" fill="#fff4cf"/>
+<path d="M456 432L600 426V406L472 410Z" fill="#59636e"/>
+<rect x="470" y="430" width="130" height="230" fill="#c7cdd4"/>
+<rect x="470" y="430" width="130" height="8" fill="#3b434c" opacity=".5"/>
+<rect x="486" y="452" width="104" height="90" fill="url(#bw)"/>
+<g fill="#1b2026">
+<path d="M498 542C500 514 514 504 530 504C546 504 560 514 562 542Z"/>
+<circle cx="530" cy="489" r="14"/>
+<path d="M512 484Q530 464 548 484Z"/>
+</g>
+<path d="M508 485H554" stroke="#1b2026" stroke-width="4" stroke-linecap="round"/>
+<path d="M486 452H590V542H486ZM568 452V542" fill="none" stroke="#7d8790" stroke-width="3"/>
+<rect x="480" y="542" width="116" height="8" fill="#98a1aa"/>
+<rect x="486" y="566" width="104" height="82" fill="#b3bac2"/>
+<rect y="640" width="600" height="160" fill="url(#gd)"/>
+<path d="M200 644H600" stroke="#5c646e" stroke-width="3"/>
+<path d="M120 640C122 560 126 480 120 380L138 378C146 480 146 560 150 640Z" fill="#2a221f"/>
+<path d="M128 420C100 390 80 370 60 350M134 400C160 370 190 350 220 340M130 470C110 450 90 440 70 436" fill="none" stroke="#2a221f" stroke-width="7" stroke-linecap="round"/>
+<g fill="#a8740f"><circle cx="50" cy="320" r="64"/><circle cx="120" cy="270" r="72"/><circle cx="200" cy="300" r="58"/><circle cx="100" cy="380" r="58"/><circle cx="180" cy="390" r="50"/><circle cx="30" cy="250" r="44"/><circle cx="250" cy="340" r="40"/><circle cx="240" cy="260" r="40"/></g>
+<g fill="#dba21c"><circle cx="62" cy="306" r="54"/><circle cx="132" cy="256" r="62"/><circle cx="210" cy="288" r="48"/><circle cx="114" cy="366" r="48"/><circle cx="190" cy="376" r="40"/><circle cx="42" cy="240" r="34"/><circle cx="256" cy="326" r="30"/><circle cx="248" cy="250" r="30"/></g>
+<g fill="#ffe07a"><use href="#lf" transform="translate(40 240) rotate(-15)"/><use href="#lf" transform="translate(70 280) rotate(-103)"/><use href="#lf" transform="translate(100 226) rotate(22)"/><use href="#lf" transform="translate(132 206) rotate(153)"/><use href="#lf" transform="translate(162 240) rotate(-156)"/><use href="#lf" transform="translate(192 222) rotate(-143)"/><use href="#lf" transform="translate(222 262) rotate(94)"/><use href="#lf" transform="translate(252 240) rotate(-132)"/><use href="#lf" transform="translate(60 330) rotate(7)"/><use href="#lf" transform="translate(90 300) rotate(118)"/><use href="#lf" transform="translate(120 322) rotate(-151)"/><use href="#lf" transform="translate(150 290) rotate(79)"/><use href="#lf" transform="translate(180 312) rotate(-71)"/><use href="#lf" transform="translate(212 334) rotate(-161)"/><use href="#lf" transform="translate(242 302) rotate(-136)"/><use href="#lf" transform="translate(80 372) rotate(42)"/><use href="#lf" transform="translate(110 392) rotate(34)"/><use href="#lf" transform="translate(140 362) rotate(-145)"/></g>
+<g fill="#b9820f"><use href="#lf" transform="translate(172 384) rotate(-57)"/><use href="#lf" transform="translate(202 362) rotate(-134)"/><use href="#lf" transform="translate(232 372) rotate(102)"/><use href="#lf" transform="translate(36 334) rotate(37)"/><use href="#lf" transform="translate(152 334) rotate(-150)"/><use href="#lf" transform="translate(120 258) rotate(109)"/><use href="#lf" transform="translate(200 290) rotate(-117)"/></g>
+<g fill="#ffd650" stroke="#c98f16" stroke-width="1.2">
+<use href="#lf" transform="translate(20 200) rotate(-30)"/><use href="#lf" transform="translate(258 262) rotate(50)"/><use href="#lf" transform="translate(286 346) rotate(80)"/><use href="#lf" transform="translate(150 196) rotate(-5)"/><use href="#lf" transform="translate(246 440) rotate(130)"/><use href="#lf" transform="translate(300 300) rotate(160)"/><use href="#lf" transform="translate(330 560) rotate(200)"/><use href="#lf" transform="translate(420 470) rotate(110)"/>
+</g>
+<g stroke="#c98f16" stroke-width="1.2">
+<use href="#lf" transform="translate(30 790) rotate(20) scale(1.6)" fill="#ffd650"/><use href="#lf" transform="translate(110 784) rotate(-60) scale(1.5)" fill="#f2c12e"/><use href="#lf" transform="translate(370 772) rotate(70) scale(1.5)" fill="#ffd650"/><use href="#lf" transform="translate(430 792) rotate(-20) scale(1.6)" fill="#e8b222"/><use href="#lf" transform="translate(520 760) rotate(140) scale(1.4)" fill="#ffd650"/><use href="#lf" transform="translate(570 790) rotate(30) scale(1.5)" fill="#f2c12e"/><use href="#lf" transform="translate(350 700) rotate(-100) scale(1.2)" fill="#e8b222"/><use href="#lf" transform="translate(470 690) rotate(10) scale(1.2)" fill="#ffd650"/><use href="#lf" transform="translate(560 680) rotate(-140) scale(1.1)" fill="#f2c12e"/>
+</g>
+<rect width="600" height="800" fill="url(#fo)"/>
+<g fill="#9aa3ab"><rect x="70" y="764" width="14" height="36"/><rect x="286" y="764" width="14" height="36"/></g>
+<rect x="40" y="424" width="290" height="346" rx="6" fill="#bcc4cb"/>
+<rect x="52" y="476" width="266" height="282" fill="#2d3f49"/>
+<rect x="52" y="436" width="266" height="34" fill="#1d4e89"/>
+<text x="185" y="462" text-anchor="middle" font-size="24" font-weight="700" letter-spacing="8" fill="#fff" font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif">公告栏</text>
+<rect x="70" y="488" width="230" height="258" fill="#f8f5ee"/>
+<rect x="81" y="499" width="208" height="236" fill="none" stroke="#d4202a" stroke-width="7"/>
+<g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" text-anchor="middle">
+<text x="185" y="604" font-size="100" font-weight="800" letter-spacing="4" fill="#d0141c">已售</text>
+<text x="185" y="666" font-size="38" font-weight="700" fill="#1e1e1e">7栋 2101</text>
+<text x="185" y="714" font-size="32" font-weight="600" fill="#1e1e1e">安居地产</text>
+</g>
+<path d="M112 626H258" stroke="#d4202a" stroke-width="2"/>
+<g fill="#eeeede" opacity=".7"><rect x="60" y="480" width="34" height="14" transform="rotate(-35 77 487)"/><rect x="276" y="480" width="34" height="14" transform="rotate(35 293 487)"/></g>
+<path d="M52 700L170 476H200L82 700ZM230 758L318 590V630L262 758Z" fill="#fff" opacity=".06"/>
+<circle cx="304" cy="460" r="64" fill="url(#fl)"/>
+<circle cx="304" cy="460" r="6" fill="#fff"/>
+<rect width="600" height="800" fill="url(#vg)"/>
+</svg>

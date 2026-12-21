@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="A home-made birthday cake on a table at night. White icing with piped pink writing: Happy Birthday Gen! and below it 14.08. Five slim lit candles, fairy lights glowing in the dark behind, and a few pieces of confetti.">
+<defs>
+<linearGradient id="wl" x2="0" y2="1"><stop offset="0" stop-color="#2c1b1c"/><stop offset="1" stop-color="#150d0d"/></linearGradient>
+<linearGradient id="tb" x2="0" y2="1"><stop offset="0" stop-color="#3c251b"/><stop offset="1" stop-color="#1e120d"/></linearGradient>
+<radialGradient id="gw"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="fg"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
+<radialGradient id="fm" cx=".5" cy=".72" r=".6"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ff9a2c"/></radialGradient>
+<radialGradient id="tp" cx=".5" cy=".2" r=".85"><stop offset="0" stop-color="#fffbf4"/><stop offset="1" stop-color="#e6d8c9"/></radialGradient>
+<radialGradient id="sd" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#f7f0e7"/><stop offset="1" stop-color="#bfad9b"/></radialGradient>
+<radialGradient id="vg" r=".75"><stop offset=".58" stop-opacity="0"/><stop offset="1" stop-opacity=".6"/></radialGradient>
+<g id="b"><circle r="18" fill="url(#gw)"/><circle r="4.5" fill="#fff0c2"/></g>
+<g id="cd"><ellipse cy="1" rx="11" ry="4" fill="#cdb9a4" opacity=".7"/><rect x="-7" y="-100" width="14" height="100" rx="3"/><rect x="2" y="-100" width="5" height="100" fill="#000" opacity=".12"/><path d="M-7-78L7-88M-7-60L7-70M-7-42L7-52M-7-24L7-34M-7-6L7-16" stroke="#fff" stroke-opacity=".75" stroke-width="3.5"/><path d="M0-100V-108" stroke="#2a1d14" stroke-width="2.5" stroke-linecap="round"/><path d="M0-142C9-130 11-118 0-106C-11-118-9-130 0-142Z" fill="url(#fm)"/></g>
+</defs>
+<rect width="600" height="800" fill="url(#wl)"/>
+<g fill="none" stroke="#4a3328" stroke-width="1.5">
+<path d="M-10 30Q300 150 610 20"/>
+<path d="M-10 250Q140 330 300 120Q460 330 610 240"/>
+</g>
+<use href="#b" x="40" y="48"/><use href="#b" x="102" y="65"/><use href="#b" x="164" y="78"/><use href="#b" x="226" y="85"/><use href="#b" x="288" y="88"/><use href="#b" x="350" y="85"/><use href="#b" x="412" y="78"/><use href="#b" x="474" y="65"/><use href="#b" x="536" y="48"/>
+<use href="#b" x="20" y="263"/><use href="#b" x="66" y="272"/><use href="#b" x="112" y="268"/><use href="#b" x="158" y="250"/><use href="#b" x="205" y="220"/><use href="#b" x="300" y="120"/><use href="#b" x="395" y="219"/><use href="#b" x="442" y="248"/><use href="#b" x="488" y="264"/><use href="#b" x="534" y="266"/><use href="#b" x="580" y="255"/>
+<rect y="400" width="600" height="400" fill="url(#tb)"/>
+<path d="M0 400H600" stroke="#6e4733" stroke-width="3"/>
+<ellipse cx="300" cy="520" rx="330" ry="250" fill="url(#fg)" opacity=".5"/>
+<ellipse cx="304" cy="642" rx="292" ry="158" fill="#000" opacity=".45"/>
+<ellipse cx="300" cy="630" rx="270" ry="152" fill="#8a6a2c"/>
+<ellipse cx="300" cy="622" rx="270" ry="152" fill="#cfa557"/>
+<path d="M60 500V610A240 140 0 0 0 540 610V500A240 140 0 0 1 60 500Z" fill="url(#sd)"/>
+<path d="M60 548A240 140 0 0 0 540 548V572A240 140 0 0 1 60 572Z" fill="#e88aa9"/>
+<g fill="#fbf6ef" stroke="#cdbcab" stroke-width="1.5">
+<circle cx="542" cy="610" r="14"/><circle cx="538" cy="635" r="14"/><circle cx="527" cy="659" r="14"/><circle cx="510" cy="681" r="14"/><circle cx="485" cy="701" r="14"/><circle cx="456" cy="719" r="14"/><circle cx="421" cy="733" r="14"/><circle cx="383" cy="743" r="14"/><circle cx="342" cy="750" r="14"/><circle cx="300" cy="752" r="14"/><circle cx="258" cy="750" r="14"/><circle cx="217" cy="743" r="14"/><circle cx="179" cy="733" r="14"/><circle cx="144" cy="719" r="14"/><circle cx="115" cy="701" r="14"/><circle cx="90" cy="681" r="14"/><circle cx="73" cy="659" r="14"/><circle cx="62" cy="635" r="14"/><circle cx="58" cy="610" r="14"/>
+</g>
+<ellipse cx="300" cy="500" rx="240" ry="140" fill="url(#tp)"/>
+<g fill="#fdf9f3" stroke="#d3c3b2" stroke-width="1.5">
+<circle cx="530" cy="477" r="10"/><circle cx="520" cy="454" r="10"/><circle cx="503" cy="433" r="10"/><circle cx="479" cy="414" r="10"/><circle cx="450" cy="397" r="10"/><circle cx="417" cy="384" r="10"/><circle cx="380" cy="374" r="10"/><circle cx="341" cy="368" r="10"/><circle cx="300" cy="366" r="10"/><circle cx="259" cy="368" r="10"/><circle cx="220" cy="374" r="10"/><circle cx="183" cy="384" r="10"/><circle cx="150" cy="397" r="10"/><circle cx="121" cy="414" r="10"/><circle cx="97" cy="433" r="10"/><circle cx="80" cy="454" r="10"/><circle cx="70" cy="477" r="10"/>
+<circle cx="66" cy="500" r="13"/><circle cx="70" cy="523" r="13"/><circle cx="80" cy="546" r="13"/><circle cx="97" cy="567" r="13"/><circle cx="121" cy="586" r="13"/><circle cx="150" cy="603" r="13"/><circle cx="183" cy="616" r="13"/><circle cx="220" cy="626" r="13"/><circle cx="259" cy="632" r="13"/><circle cx="300" cy="634" r="13"/><circle cx="341" cy="632" r="13"/><circle cx="380" cy="626" r="13"/><circle cx="417" cy="616" r="13"/><circle cx="450" cy="603" r="13"/><circle cx="479" cy="586" r="13"/><circle cx="503" cy="567" r="13"/><circle cx="520" cy="546" r="13"/><circle cx="530" cy="523" r="13"/><circle cx="534" cy="500" r="13"/>
+</g>
+<use href="#cd" x="300" y="420" fill="#ffd23f"/>
+<use href="#cd" x="231" y="429" fill="#7fd1c7"/>
+<use href="#cd" x="369" y="429" fill="#b9a2ee"/>
+<use href="#cd" x="187" y="453" fill="#f49ab5"/>
+<use href="#cd" x="413" y="453" fill="#ffb38a"/>
+<g font-family="'PingFang SC','Noto Sans SC','Microsoft YaHei','Helvetica Neue',Arial,sans-serif" font-weight="800" text-anchor="middle" stroke-linejoin="round">
+<g fill="#6e1634" stroke="#6e1634" opacity=".25">
+<text transform="translate(302 509) scale(1 .8)" font-size="38" stroke-width="2">Happy Birthday Gen!</text>
+<text transform="translate(302 606) scale(1 .8)" font-size="112" stroke-width="3">14.08</text>
+</g>
+<g fill="#b42a5c" stroke="#b42a5c">
+<text transform="translate(300 506) scale(1 .8)" font-size="38" stroke-width="2">Happy Birthday Gen!</text>
+<text transform="translate(300 602) scale(1 .8)" font-size="112" stroke-width="3">14.08</text>
+</g>
+</g>
+<g>
+<rect x="-7" y="-3" width="14" height="6" fill="#ff6f91" transform="translate(140 470) rotate(25)"/>
+<rect x="-7" y="-3" width="14" height="6" fill="#4fc3c8" transform="translate(462 472) rotate(-35)"/>
+<circle cx="112" cy="470" r="4" fill="#ffd23f"/>
+<rect x="-8" y="-3" width="16" height="6" fill="#ffd23f" transform="translate(42 712) rotate(40)"/>
+<rect x="-8" y="-3" width="16" height="6" fill="#ff6f91" transform="translate(96 782) rotate(-20)"/>
+<circle cx="560" cy="700" r="5" fill="#4fc3c8"/>
+<rect x="-8" y="-3" width="16" height="6" fill="#a98bf0" transform="translate(522 778) rotate(60)"/>
+<rect x="-8" y="-3" width="16" height="6" fill="#4fc3c8" transform="translate(30 560) rotate(-50)"/>
+<rect x="-7" y="-3" width="14" height="6" fill="#ff6f91" transform="translate(574 600) rotate(15)"/>
+<rect x="-6" y="-2.5" width="12" height="5" fill="#ffd23f" transform="translate(470 180) rotate(70)"/>
+<rect x="-6" y="-2.5" width="12" height="5" fill="#ff6f91" transform="translate(120 190) rotate(-30)"/>
+<circle cx="540" cy="140" r="3.5" fill="#4fc3c8"/>
+</g>
+<g fill="url(#fg)"><circle cx="187" cy="329" r="64"/><circle cx="231" cy="305" r="64"/><circle cx="300" cy="296" r="64"/><circle cx="369" cy="305" r="64"/><circle cx="413" cy="329" r="64"/></g>
+<rect width="600" height="800" fill="url(#vg)"/>
+</svg>
