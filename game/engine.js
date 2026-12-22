@@ -10,6 +10,27 @@
   FD.chapter = def => { FD.chapters.push(def); };
   /* a short fingerprint of a piece of script, so a save can tell when a scene has been rewritten */
   FD.hash = s => { let h = 5381; s = String(s || ''); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  /* a new game's id */
+  FD.newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  /* the first line of the set of choices that line j belongs to */
+  FD.groupStart = (sc, j) => { while (j > 0 && sc.lines[j - 1] && sc.lines[j - 1].type === 'choice') j--; return j; };
+  /* a code the player makes up: any letters or numbers, in any script, with hyphens inside.
+     The same code typed on another keyboard (capitals, full-width letters) reads the same. */
+  FD.normWord = s => String(s == null ? '' : s).normalize('NFKC').trim().toLowerCase().replace(/\s+/g, '-').replace(/-{2,}/g, '-').replace(/^-+|-+$/g, '');
+  FD.wordProblem = w => {
+    const n = [...w].length;
+    if (!n) return 'Type a code first.';
+    if (/[^\p{L}\p{N}\p{M}-]/u.test(w)) return 'A code can only have letters, numbers and hyphens.';
+    if (n < 3) return 'A code needs at least 3 letters or numbers.';
+    if (n > 24) return 'A code can be at most 24 letters or numbers long.';
+    return '';
+  };
+  /* how far a game has got: questions solved out of those in the chapters reached, and things pinned */
+  FD.progress = (db, s) => {
+    const c = db.chapters.findIndex(x => x.id === s.ch);
+    const qs = db.questions.filter(q => db.chapters.findIndex(x => x.id === q.ch) <= c);
+    return { solved: qs.filter(q => s.solved && s.solved[q.id]).length, total: qs.length, pinned: (s.pinned || []).length };
+  };
   /* the system lines of the chat app; {wx key} on a line asks for one of these */
   FD.WX = ['recall', 'pat', 'added', 'accepted', 'rejected', 'deleted', 'request'];
   /* how far back a person lets friends see their Moments */
@@ -71,7 +92,7 @@
       let m = line.match(/^===\s*([\w-]+)(?:\s+@([\w-]+))?\s*$/);
       if (m) {
         if (scenes[m[1]]) errors.push(`${at}: scene "${m[1]}" is defined twice`);
-        cur = scenes[m[1]] = { id: m[1], thread: m[2] || null, lines: [], at, raw: '' };
+        cur = scenes[m[1]] = { id: m[1], thread: m[2] || null, lines: [], at, raw: '', line: n + 1 };
         return;
       }
       if (!cur) { errors.push(`${at}: text before the first "=== scene" line`); return; }
@@ -203,8 +224,12 @@
     changed() { this.emit('change'); }
     warn(msg) { if (typeof console !== 'undefined') console.warn('[Finding Daisy] ' + msg); }
 
+    /* gid: which game this is, so saving over a code that holds another game asks first.
+       picks: the option taken at each choice, keyed "scene:first line of the choices" (for travel codes).
+       lpn: the log points so far in this chapter (its start is 0, each time card adds one).
+       lastLog: the latest log point, with its travel code (the part after the player's own code). */
     fresh() {
-      return { v: FD.version, ch: null, clock: '2026-11-30T21:00', facts: {}, revealed: {}, laid: {}, hsig: {}, sig: {}, threads: {}, unread: {}, lanes: {}, pinned: [], once: {}, onceSeg: {}, solved: {}, tries: {}, fired: {}, log: [], cards: [], vt: {}, ended: false, hints: 0, checkpoints: {}, started: Date.now() };
+      return { v: FD.version, ch: null, clock: '2026-11-30T21:00', facts: {}, revealed: {}, laid: {}, hsig: {}, sig: {}, threads: {}, unread: {}, lanes: {}, pinned: [], once: {}, onceSeg: {}, solved: {}, tries: {}, fired: {}, log: [], cards: [], vt: {}, ended: false, hints: 0, checkpoints: {}, started: Date.now(), gid: FD.newId(), picks: {}, lpn: 0, lastLog: null };
     }
     newGame() { this.s = this.fresh(); this.startChapter(this.db.chapters[0].id); }
     load(s) {
@@ -219,6 +244,39 @@
         if (!this.restart(s.ch)) this.s = null;
       }
       if (this.s && !this.s.sig) this.s.sig = {};
+      if (this.s) this.upgrade(this.s);
+    }
+    /* a game saved before travel codes: fill in what it lacks */
+    upgrade(s) {
+      // the same old save always gets the same id
+      if (!s.gid) s.gid = 'g' + Number(s.started || 0).toString(36);
+      // the choices made before this version can't be known: travel codes from it are approximate
+      if (!s.picks) { s.picks = {}; s.picksPartial = true; }
+      if (s.lpn == null) s.lpn = this.cardsSoFar(s);
+      if (s.lastLog === undefined && s.ch) {
+        const cp = s.checkpoints && s.checkpoints[s.ch], ch = this.chapterDef(s.ch);
+        s.lastLog = null;
+        if (cp && ch) {
+          try {
+            const p = FD.travel.pack(this.db, Object.assign({}, cp, { picksPartial: true }), { ch: s.ch, n: 0 });
+            s.lastLog = { ch: s.ch, n: 0, label: `Start of ${ch.kicker}`, clock: FD.time.norm((ch.start || {}).clock) || s.clock, payload: p.payload, approx: true };
+          } catch (e) { this.warn('No travel code for this save: ' + e.message); }
+        }
+      }
+    }
+    /* how many time cards this chapter has shown, for a game saved before log points were counted */
+    cardsSoFar(s) {
+      const cards = src => (String(src || '').match(/(^|[;\n])\s*card\b/g) || []).length;
+      let n = 0;
+      this.db.triggers.forEach(t => { if (t.ch === s.ch && s.fired[t.id]) n += cards(t.do); });
+      Object.values(this.db.scenes).forEach(sc => {
+        if (sc.ch !== s.ch) return;
+        const lane = Object.values(s.lanes).find(L => L.sc === sc.id);
+        sc.lines.forEach((L, i) => {
+          if (L.type === 'cmd' && /^card\b/.test(L.cmd) && (s.facts['scene:' + sc.id] || (lane && i < lane.i))) n++;
+        });
+      });
+      return n;
     }
     /* chat histories written before a save was made are swapped for the current ones */
     refreshHistories() {
@@ -259,16 +317,37 @@
       this.s.cards.push({ kind: 'chapter', ch: id });
       this.fact('chapter:' + id);
       if (st.run) this.run(st.run);
-      this.emit('logpoint', { kind: 'chapter', label: `Start of ${ch.kicker}` });
+      this.logpoint('chapter', `Start of ${ch.kicker}`);
       this.changed();
     }
+    /* a log point: the start of a chapter (n = 0) or a time card (n = 1, 2...). Its travel code travels
+       with every save made after it. The code is made by sealLog once whatever reached the log point
+       has finished (the page calls it when it keeps the log point; the timer is a safety net), so it
+       describes the game exactly as the log point is kept. */
+    logpoint(kind, label) {
+      const s = this.s, ch = s.ch;
+      const n = s.lpn = kind === 'chapter' ? 0 : (s.lpn || 0) + 1;
+      s.lastLog = { ch, n, label, clock: s.clock, payload: null, approx: false };
+      this.sched.set(() => this.sealLog(), 0);
+      this.emit('logpoint', { kind, label, ch, n });
+    }
+    sealLog() {
+      const L = this.s && this.s.lastLog;
+      if (!L || L.payload != null) return L;
+      try { Object.assign(L, FD.travel.pack(this.db, this.s, { ch: L.ch, n: L.n })); }
+      catch (e) { L.payload = ''; this.warn('No travel code at this log point: ' + e.message); }
+      return L;
+    }
     restart(id) {
-      const cps = this.s.checkpoints, cp = cps[id];
+      const cps = this.s.checkpoints, cp = cps[id], gid = this.s.gid, partial = this.s.picksPartial;
       if (!cp) return false;
       Object.values(this.timers).forEach(t => this.sched.clear(t));
       this.timers = {};
       this.s = JSON.parse(JSON.stringify(cp));
       this.s.checkpoints = cps;
+      // still the same game, even from a checkpoint made before games had ids
+      if (gid) this.s.gid = gid;
+      if (partial || !this.s.picks) { this.s.picks = this.s.picks || {}; this.s.picksPartial = true; }
       ['hsig', 'sig', 'vt', 'laid'].forEach(k => { this.s[k] = this.s[k] || {}; });
       this.refreshHistories();
       // a checkpoint from an older version can stop part-way through a scene that has since been rewritten
@@ -355,7 +434,7 @@
           const [title, line] = rest.split('|').map(x => x.trim());
           this.s.cards.push({ kind: 'time', title, line: line || '' });
           // the save list already shows the date, so the log point is named after what is happening
-          this.emit('logpoint', { kind: 'time', label: line || title });
+          this.logpoint('time', line || title);
           break;
         }
         case 'thought': this.think(rest); break;
@@ -477,7 +556,7 @@
             let j = L.i;
             while (sc.lines[j] && sc.lines[j].type === 'choice') { if (this.test(sc.lines[j].cond)) opts.push(j); j++; }
             if (!opts.length) { L.i = j; continue; }
-            L.wait = { opts, after: j };
+            L.wait = { opts, after: j, start: L.i };
             this.changed();
             return;
           }
@@ -563,6 +642,9 @@
       const sc = this.db.scenes[L.sc], j = L.wait.opts[k];
       if (j == null) return;
       const line = sc.lines[j], after = L.wait.after;
+      // remember which option it was, counted from the first of the set, hidden ones included
+      const start = L.wait.start != null ? L.wait.start : FD.groupStart(sc, j);
+      (this.s.picks = this.s.picks || {})[sc.id + ':' + start] = j - start;
       L.wait = null;
       // what Sandy sends keeps the choice's display tags (its English, a bounce), never its flags
       const shown = {};
@@ -573,6 +655,16 @@
       if (line.target) this.finish(L, line.target === 'END' ? null : line.target);
       else L.i = after;
       this.step(tid);
+      this.changed();
+    }
+    /* look again at which options a waiting set offers, after something they depend on has changed */
+    refreshWait(tid) {
+      const L = this.s.lanes[tid], sc = L && this.db.scenes[L.sc];
+      if (!L || !L.wait || !sc) return;
+      const start = L.wait.start != null ? L.wait.start : FD.groupStart(sc, L.wait.opts[0]);
+      const opts = [];
+      for (let j = start; sc.lines[j] && sc.lines[j].type === 'choice'; j++) if (this.test(sc.lines[j].cond)) opts.push(j);
+      if (opts.length) L.wait.opts = opts;
       this.changed();
     }
     think(text) {
@@ -845,6 +937,438 @@
     return { errors: E, warnings: W, stats };
   };
 
+  /* ---------- travel codes ----------
+     A travel code carries a game to any browser in a few dozen characters: "harbour-7KQ2M-R9XTA-...".
+     It doesn't hold the game. It records what the player decided up to a log point (the option taken
+     at every choice, what was pinned, which questions were solved and with what), and FD.replay plays
+     the story through again with those decisions. The player's own code goes in front and is part of
+     the checksum, so a typo anywhere is caught.
+     Bits: a header (format, target chapter, which log point in it, hints used), then one section per
+     chapter up to the target, each with its length (so a story that has changed can skip it) and a
+     6-bit fingerprint of the chapter's layout. Text: a 16-bit checksum and the bits, in Crockford
+     base 32 (no I, L, O or U), in groups of five. */
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const TRAVEL_V = 1;
+  const PIN_TYPES = ['mail', 'hist', 'photo', 'note', 'shot', 'moment', 'msg', 'seg'];
+  const bitsFor = n => (n <= 1 ? 0 : Math.ceil(Math.log2(n)));
+  const put = (a, v, n) => { for (let i = n - 1; i >= 0; i--) a.push((v >>> i) & 1); };
+  function reader(a) {
+    let i = 0;
+    return {
+      get(n) { if (i + n > a.length) throw new Error('bad'); let v = 0; for (let k = 0; k < n; k++) v = v * 2 + a[i++]; return v; },
+      get at() { return i; }, set at(v) { i = v; }
+    };
+  }
+  const toB32 = bits => { let s = ''; for (let i = 0; i < bits.length; i += 5) { let v = 0; for (let k = 0; k < 5; k++) v = v * 2 + (bits[i + k] || 0); s += B32[v]; } return s; };
+  const fromB32 = str => { const a = []; for (const c of str) put(a, B32.indexOf(c), 5); return a; };
+  function crc16(bytes) {
+    let c = 0xffff;
+    for (const x of bytes) { c ^= x << 8; for (let k = 0; k < 8; k++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff; }
+    return c;
+  }
+  function checkBytes(word, bits) {
+    const w = new TextEncoder().encode(word), out = new Uint8Array(w.length + 1 + Math.ceil(bits.length / 8));
+    out.set(w); out[w.length] = 0;
+    bits.forEach((b, i) => { if (b) out[w.length + 1 + (i >> 3)] |= 0x80 >> (i & 7); });
+    return out;
+  }
+  /* what each chapter's section holds, worked out from the story itself */
+  function layout(db) {
+    if (db._travel) return db._travel;
+    const cardsIn = src => (String(src || '').match(/(^|[;\n])\s*card\b/g) || []).length;
+    // things whose having been looked at changes the story (a seen: in a scene or a trigger, not a hint):
+    // a code records whether each had been looked at by its log point. neg: something tests that it hasn't.
+    const watched = {};
+    const scan = cond => String(cond || '').trim().split(/\s+/).filter(Boolean).forEach(tok => {
+      const neg = tok[0] === '!';
+      (neg ? tok.slice(1) : tok).split('|').forEach(f => {
+        const m = f.match(/^seen:(.+)$/);
+        if (!m || !db.items[m[1]]) return;
+        const w = watched[m[1]] = watched[m[1]] || { neg: false };
+        if (neg) w.neg = true;
+      });
+    });
+    Object.values(db.scenes).forEach(sc => sc.lines.forEach(L => scan(L.cond)));
+    db.triggers.forEach(t => scan(t.when));
+    const chapters = db.chapters.map(ch => {
+      const scenes = Object.values(db.scenes).filter(sc => sc.ch === ch.id).sort((a, b) => (a.line || 0) - (b.line || 0));
+      const groups = [], gi = {};
+      let cards = 0;
+      scenes.forEach(sc => sc.lines.forEach((L, i) => {
+        if (L.type === 'cmd' && /^card\b/.test(L.cmd)) cards++;
+        if (L.type !== 'choice' || (i > 0 && sc.lines[i - 1].type === 'choice')) return;
+        let j = i;
+        while (sc.lines[j] && sc.lines[j].type === 'choice') j++;
+        gi[sc.id + ':' + i] = groups.length;
+        groups.push({ sc: sc.id, start: i, size: j - i });
+      }));
+      db.triggers.forEach(t => { if (t.ch === ch.id) cards += cardsIn(t.do); });
+      const items = Object.values(db.items).filter(it => it.ch === ch.id);
+      const pins = PIN_TYPES.flatMap(t => items.filter(it => it.type === t).map(it => it.id));
+      const qs = db.questions.filter(q => q.ch === ch.id);
+      const locks = items.filter(it => it.def.lock && (it.type === 'device' || it.type === 'note')).map(it => it.id);
+      const watch = Object.keys(watched).filter(id => db.items[id].ch === ch.id).sort();
+      const sig = [groups.map(g => g.sc + '=' + g.size).join(','), pins.join(','), qs.map(q => q.id + '=' + q.proof.join('+')).join(','), locks.join(','), watch.join(','), cards].join('|');
+      return { id: ch.id, groups, gi, pins, qs, locks, watch, hash: parseInt(FD.hash(sig), 36) & 63 };
+    });
+    return (db._travel = { chapters, watched, byId: Object.fromEntries(chapters.map(c => [c.id, c])) });
+  }
+  /* the sets of choices that lanes are waiting at (or part-way through a scene towards) at this moment:
+     the player hadn't chosen there yet, so a replay must leave them waiting too */
+  function stopsIn(db, s, lay) {
+    const out = [];
+    Object.values(s.lanes || {}).forEach(L => {
+      const sc = L.sc && db.scenes[L.sc];
+      if (!sc || sc.ch !== lay.id) return;
+      let start = null;
+      if (L.wait && L.wait.opts && L.wait.opts.length) start = L.wait.start != null ? L.wait.start : FD.groupStart(sc, L.wait.opts[0]);
+      else {
+        for (let j = L.i || 0; j < sc.lines.length; j++) {
+          const t = sc.lines[j].type;
+          if (t === 'choice') { start = FD.groupStart(sc, j); break; }
+          if (t === 'goto' && !sc.lines[j].cond) break;
+        }
+      }
+      const k = start == null ? null : lay.gi[sc.id + ':' + start];
+      if (k != null && !out.includes(k)) out.push(k);
+    });
+    return out;
+  }
+  function putLen(a, n) { if (n < 1023) put(a, n, 10); else { put(a, 1023, 10); put(a, n, 16); } }
+  function getLen(r) { const n = r.get(10); return n < 1023 ? n : r.get(16); }
+
+  FD.travel = {
+    /* the travel code of a game at a log point, without the player's code or the checksum */
+    pack(db, s, target) {
+      const T = layout(db), tci = db.chapters.findIndex(c => c.id === target.ch);
+      if (tci < 0) throw new Error('no such chapter');
+      if (tci > 15 || target.n > 31) throw new Error('too far for a travel code');
+      let approx = !!s.picksPartial || !s.picks;
+      const picks = s.picks || {}, pinned = new Set(s.pinned || []), solved = s.solved || {}, tries = s.tries || {}, facts = s.facts || {};
+      const body = [];
+      for (let c = 0; c <= tci; c++) {
+        const L = T.chapters[c], b = [];
+        L.groups.forEach(g => { let v = picks[g.sc + ':' + g.start]; if (!(v >= 0 && v < g.size)) v = 0; put(b, v, bitsFor(g.size)); });
+        const stops = stopsIn(db, s, L);
+        if (stops.length > 3) approx = true;
+        put(b, Math.min(3, stops.length), 2);
+        stops.slice(0, 3).forEach(k => put(b, k, Math.max(1, bitsFor(L.groups.length))));
+        L.pins.forEach(id => put(b, pinned.has(id) ? 1 : 0, 1));
+        L.qs.forEach(q => {
+          const so = solved[q.id];
+          put(b, so ? 1 : 0, 1);
+          if (so) { let k = q.proof.indexOf(so.proof); if (k < 0 || k > 7) { k = 0; approx = true; } put(b, k, 3); }
+          put(b, Math.min(7, tries[q.id] || 0), 3);
+        });
+        L.locks.forEach(id => { put(b, facts['unlocked:' + id] ? 1 : 0, 1); put(b, Math.min(3, tries[id] || 0), 2); });
+        L.watch.forEach(id => put(b, facts['seen:' + id] ? 1 : 0, 1));
+        putLen(body, b.length);
+        put(body, L.hash, 6);
+        body.push(...b);
+      }
+      const a = [];
+      put(a, TRAVEL_V, 4); put(a, approx ? 1 : 0, 1); put(a, tci, 4); put(a, target.n, 5); put(a, Math.min(31, s.hints || 0), 5);
+      a.push(...body);
+      while (a.length % 5) a.push(0);
+      return { payload: toB32(a), approx };
+    },
+    /* the full travel code: the player's code, then the checksum and the record in groups of five */
+    format(word, payload) {
+      if (!payload) return '';
+      const w = FD.normWord(word), P = fromB32(payload);
+      const a = [];
+      put(a, crc16(checkBytes(w, P)), 16);
+      a.push(...P, 0, 0, 0, 0);
+      const text = toB32(a).match(/.{1,5}/g).join('-');
+      return w ? w + '-' + text : text;
+    },
+    /* read a travel code typed by the player. Throws Error('bad') for a code that doesn't check out,
+       and Error('newer') for one made by a version of the game with more chapters. */
+    decode(db, input) {
+      const toks = String(input || '').normalize('NFKC').trim().replace(/\s+/g, '-').split('-').filter(Boolean);
+      let why = 'bad';
+      // the player's code may itself have hyphens: try each place it could end, and keep the one that checks out
+      for (let cut = 0; cut < toks.length; cut++) {
+        const word = FD.normWord(toks.slice(0, cut).join('-'));
+        const text = toks.slice(cut).join('').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1');
+        if (text.length < 6 || !/^[0-9A-HJKMNP-TV-Z]+$/.test(text)) continue;
+        const bits = fromB32(text), P = bits.slice(16, bits.length - 4);
+        if (bits.slice(bits.length - 4).some(x => x)) continue;
+        let crc = 0;
+        for (let i = 0; i < 16; i++) crc = crc * 2 + bits[i];
+        if (crc16(checkBytes(word, P)) !== crc) continue;
+        try { const d = FD.travel.unpack(db, P); d.word = word; d.payload = toB32(P); return d; }
+        catch (e) { if (e.message === 'newer') why = 'newer'; }
+      }
+      throw new Error(why);
+    },
+    unpack(db, P) {
+      const T = layout(db), r = reader(P);
+      const v = r.get(4);
+      if (v !== TRAVEL_V) throw new Error(v > TRAVEL_V ? 'newer' : 'bad');
+      const approx = !!r.get(1), tci = r.get(4), n = r.get(5), hints = r.get(5);
+      if (tci >= T.chapters.length) throw new Error('newer');
+      const sections = [];
+      for (let c = 0; c <= tci; c++) {
+        const len = getLen(r), hash = r.get(6), end = r.at + len, L = T.chapters[c];
+        if (end > P.length) throw new Error('bad');
+        if (L.hash !== hash) { sections.push({ ok: false, ch: L.id }); r.at = end; continue; }
+        const sec = { ok: true, ch: L.id, picks: [], stops: new Set(), pins: [], solved: {}, tries: {}, unlocked: [], seen: [], unseen: [] };
+        L.groups.forEach(g => { const k = r.get(bitsFor(g.size)); sec.picks.push(k < g.size ? k : 0); });
+        const ns = r.get(2);
+        for (let k = 0; k < ns; k++) sec.stops.add(r.get(Math.max(1, bitsFor(L.groups.length))));
+        L.pins.forEach(id => { if (r.get(1)) sec.pins.push(id); });
+        L.qs.forEach(q => { if (r.get(1)) sec.solved[q.id] = q.proof[r.get(3)] || q.proof[0]; const t = r.get(3); if (t) sec.tries[q.id] = t; });
+        L.locks.forEach(id => { if (r.get(1)) sec.unlocked.push(id); const t = r.get(2); if (t) sec.tries[id] = t; });
+        L.watch.forEach(id => (r.get(1) ? sec.seen : sec.unseen).push(id));
+        // the layout matched but the bits don't fit it: a damaged code
+        if (r.at !== end) throw new Error('bad');
+        sections.push(sec);
+      }
+      // what is left is padding
+      if (P.length - r.at >= 5 || P.slice(r.at).some(x => x)) throw new Error('bad');
+      return { v, approx, target: { ch: tci, n }, hints, sections };
+    },
+    layout
+  };
+
+  /* ---------- replay: rebuilds a game from a travel code ----------
+     Plays the story from the start with nobody watching (instant text, a manual timer queue), taking
+     the recorded option at each choice, pinning what was pinned and solving what was solved, and stops
+     the moment the code's log point is reached, its card still showing, just as a real log point is
+     saved. It is lazy about looking at things, because some choices depend on what Sandy has NOT seen
+     yet: it only opens what a recorded choice or a waiting trigger needs.
+     Returns { ok, state, approx, lost, notes, error }: approx when some detail had to be guessed, lost
+     when the story has changed since the code was made and some earlier choices couldn't be carried over. */
+  FD.replay = function (db, code, opts) {
+    opts = opts || {};
+    const T = layout(db);
+    const res = { ok: false, approx: !!code.approx, lost: false, notes: [] };
+    const guess = why => { res.approx = true; if (res.notes.length < 30) res.notes.push(why); };
+    const tci = code.target.ch, tch = db.chapters[tci];
+    if (!tch) { res.error = 'newer'; return res; }
+    const secs = {};
+    db.chapters.forEach((ch, c) => { secs[ch.id] = c <= tci ? code.sections[c] || { ok: false } : null; });
+    code.sections.forEach(x => { if (!x.ok) res.lost = true; });
+    // if the target chapter itself has changed, its time cards may have too: go to its start
+    const tn = secs[tch.id].ok ? code.target.n : 0;
+    const want = { pins: new Set(), solved: {}, unlocked: new Set(), tries: {}, seen: new Set(), unseen: new Set() };
+    code.sections.forEach(x => {
+      if (!x.ok) return;
+      x.pins.forEach(id => want.pins.add(id));
+      Object.assign(want.solved, x.solved);
+      x.unlocked.forEach(id => want.unlocked.add(id));
+      Object.assign(want.tries, x.tries);
+      x.seen.forEach(id => want.seen.add(id));
+      x.unseen.forEach(id => want.unseen.add(id));
+    });
+    const known = id => { const it = db.items[id]; return !!(it && secs[it.ch] && secs[it.ch].ok); };
+
+    const queue = [];
+    const g = new Game(db, null, { speed: 0, scheduler: { set: f => { queue.push(f); return queue.length; }, clear: () => {} } });
+    let hit = false;
+    g.on((kind, d) => { if (kind === 'logpoint' && !hit && d.ch === tch.id && d.n === tn) hit = true; });
+    g.newGame();
+
+    const delivered = () => {
+      const set = new Set();
+      Object.values(g.s.threads).forEach(ms => ms.forEach(m => { if (m.pin) set.add(m.pin); if (m.shot) set.add(m.shot); }));
+      return set;
+    };
+    const canPin = (id, del) => {
+      const it = db.items[id];
+      if (!it || g.pinned(id)) return false;
+      if (it.type === 'msg' || it.type === 'shot') return del.has(id);
+      if (it.type === 'seg' || it.type === 'once') return false;
+      return g.canSee(id) && !(it.def.lock && g.locked(id));
+    };
+    const canSeeNow = (id, del) => { const it = db.items[id]; return !!it && (g.canSee(id) || del.has(id)); };
+    // one thing the player could do to make a fact true, or null
+    const doer = (f, del) => {
+      const m = f.match(/^([a-z-]+):(.+)$/);
+      if (!m) return null;
+      const [, k, id] = m, it = db.items[id];
+      switch (k) {
+        // something the player hadn't looked at by the log point stays unlooked at
+        case 'seen': return !g.seen(id) && !want.unseen.has(id) && canSeeNow(id, del) ? () => g.see(id) : null;
+        case 'pin': return it && !g.pinned(id) && it.type !== 'once' && (it.type === 'seg' || canPin(id, del) || want.pins.has(id)) ? () => g.pin(id) : null;
+        case 'profile': return db.people[id] ? () => g.viewProfile(id) : null;
+        case 'moments': return db.people[id] && g.contact(id) ? () => g.viewMoments(id) : null;
+        case 'open': return g.visible(id) ? () => { g.open(id); g.open(null); } : null;
+        case 'unlocked': return it && g.locked(id) && (it.type === 'device' ? g.visible(id) : g.canSee(id)) ? () => { g.unlock(id, it.def.lock.codes[0]); if (it.type === 'note') g.see(id); } : null;
+        case 'once-open': return g.s.once[id] === 'sealed' ? () => g.openOnce(id) : null;
+        case 'once-gone': return g.s.once[id] === 'sealed' || g.s.once[id] === 'open' ? () => { g.openOnce(id); g.closeOnce(id); } : null;
+      }
+      return null;
+    };
+    // the parts of a condition that are false, each with a way to make it true (or none)
+    const missing = (cond, del) => String(cond || '').trim().split(/\s+/).filter(Boolean).flatMap(tok => {
+      const neg = tok[0] === '!', alts = (neg ? tok.slice(1) : tok).split('|');
+      const ok = alts.some(f => g.has(f));
+      if (neg) return ok ? [{ tok, fn: null }] : [];
+      if (ok) return [];
+      const fn = alts.map(f => doer(f, del)).find(Boolean);
+      return [{ tok, fn: fn || null }];
+    });
+    const groupOf = L => {
+      const sc = db.scenes[L.sc];
+      if (!sc || !L.wait) return {};
+      const start = L.wait.start != null ? L.wait.start : FD.groupStart(sc, L.wait.opts[0]);
+      const lay = T.byId[sc.ch];
+      return { sc, start, gi: lay ? lay.gi[sc.id + ':' + start] : null, sec: secs[sc.ch] };
+    };
+    const stopped = L => { const x = groupOf(L); return !!(x.sec && x.sec.ok && x.gi != null && x.sec.stops.has(x.gi)); };
+    const decide = L => {
+      const { sc, start, gi, sec } = groupOf(L);
+      let j = L.wait.opts[0];
+      // a chapter the code knows: the recorded option; one that has changed since: the first on offer
+      if (sec && sec.ok && gi != null) {
+        const pick = start + sec.picks[gi];
+        if (!L.wait.opts.includes(pick)) {
+          // try to make the recorded option available, as the player once found it
+          const line = sc.lines[pick];
+          missing(line && line.cond, delivered()).forEach(x => { if (x.fn && !hit) x.fn(); });
+          if (hit) return;
+          g.refreshWait(L.id);
+        }
+        if (L.wait.opts.includes(pick)) j = pick;
+        else guess(`${sc.id}: option ${pick - start + 1} was no longer offered`);
+      }
+      g.choose(L.id, L.wait.opts.indexOf(j));
+    };
+    const actions = () => {
+      g.list('thread').forEach(it => { if (!hit && !g.has('open:' + it.id)) g.open(it.id); });
+      g.open(null);
+      const may = id => (known(id) ? want.unlocked.has(id) : true);
+      g.list('device').forEach(it => { if (!hit && g.locked(it.id) && may(it.id)) g.unlock(it.id, it.def.lock.codes[0]); });
+      g.list('note').forEach(it => {
+        if (hit || !g.locked(it.id) || !g.canSee(it.id) || !(known(it.id) && want.unlocked.has(it.id))) return;
+        g.unlock(it.id, it.def.lock.codes[0]);
+        if (!hit && !want.unseen.has(it.id)) g.see(it.id);
+      });
+      // recalled messages: open them, keep the line the player kept, and let them go
+      Object.keys(g.s.once).forEach(id => {
+        if (hit || g.s.once[id] !== 'sealed') return;
+        g.openOnce(id);
+        const k = db.items[id].def.segs.findIndex((x, i) => want.pins.has(`${id}.${i + 1}`));
+        if (!hit && k >= 0) g.pinOnce(id, k);
+        if (!hit) g.closeOnce(id);
+      });
+      const del = delivered();
+      want.pins.forEach(id => { if (!hit && canPin(id, del)) g.pin(id); });
+      // a question the player solved is answered once its proof is on the board
+      Object.keys(want.solved).forEach(qid => {
+        const it = db.items[qid], p = want.solved[qid];
+        if (!hit && !g.s.solved[qid] && it && g.reached(it.ch) && g.pinned(p)) g.answer(qid, it.def.answer, p);
+      });
+      // what the player had looked at that the story notices: as soon as it can be, like a player reading
+      // things as they come in (last, as looking is what moves the story on). Not if something tests that
+      // it hasn't been looked at: then only when a recorded choice or a waiting trigger needs it.
+      want.seen.forEach(id => { if (!hit && !T.watched[id].neg && !g.seen(id) && canSeeNow(id, delivered())) g.see(id); });
+    };
+    // the proof can't be pinned the usual way (the player may have pinned it and taken it off since)
+    const answers = () => {
+      const del = delivered();
+      let did = false;
+      Object.keys(want.solved).forEach(qid => {
+        const it = db.items[qid];
+        if (hit || g.s.solved[qid] || !it || !g.reached(it.ch)) return;
+        const p = want.solved[qid];
+        if (canPin(p, del) || canSeeNow(p, del)) { g.answer(qid, it.def.answer, p); did = true; }
+      });
+      return did;
+    };
+    // nothing moves: do what a waiting trigger needs, and no more
+    const unstick = () => {
+      const del = delivered();
+      const pend = db.triggers.filter(t => !g.s.fired[t.id] && !g.delayed[t.id] && g.reached(t.ch));
+      for (const t of pend) {
+        const need = missing(t.when, del);
+        if (need.length && need.every(x => x.fn)) { need.forEach(x => { if (!hit) x.fn(); }); return true; }
+      }
+      for (const t of pend) {
+        const need = missing(t.when, del);
+        if (!need.length || !need.every(x => x.fn || /^solved:/.test(x.tok))) continue;
+        guess(`answered questions so that "${t.when}" could happen`);
+        need.forEach(x => {
+          if (hit) return;
+          if (x.fn) return x.fn();
+          const id = x.tok.slice(7), qs = db.questions.filter(q => !g.s.solved[q.id] && (q.id === id || q.ch === id));
+          qs.forEach(q => { const p = want.solved[q.id] || q.proof.find(p2 => g.pinned(p2)) || q.proof.find(p2 => canPin(p2, del)) || q.proof[0]; if (!hit) g.answer(q.id, q.answer, p); });
+        });
+        return true;
+      }
+      // last of all: look at everything there is to see
+      const before = Object.keys(g.s.facts).length;
+      ['mail', 'hist', 'photo', 'note', 'shot', 'moment'].forEach(t => g.list(t).forEach(it => { if (!hit && g.canSee(it.id) && !g.seen(it.id) && !want.unseen.has(it.id) && !(it.def.lock && g.locked(it.id))) g.see(it.id); }));
+      Object.keys(db.people).forEach(pid => { if (!hit && g.contact(pid) && pid !== 'sandy') { g.viewProfile(pid); g.viewMoments(pid); } });
+      if (Object.keys(g.s.facts).length !== before) { guess('looked at everything to get going again'); return true; }
+      return false;
+    };
+
+    const sig = () => [Object.keys(g.s.facts).length, Object.keys(g.s.revealed).length, g.s.pinned.length, Object.keys(g.s.solved).length, g.s.cards.length].join('/');
+    let rounds = 0;
+    const limit = opts.limit || 20000;
+    while (!hit && rounds++ < limit) {
+      if (queue.length) { queue.shift()(); continue; }
+      if (g.s.cards.length) { g.dismiss(); continue; }
+      if (g.s.ended) break;
+      // like a player who reads what comes in before replying: everything else first, then the next choice
+      const before = sig();
+      actions();
+      if (hit || sig() !== before) continue;
+      const w = Object.values(g.s.lanes).find(L => L.wait && !stopped(L));
+      if (w) { decide(w); continue; }
+      if (answers() || hit) continue;
+      if (unstick()) continue;
+      break;
+    }
+    if (!hit) {
+      res.error = 'stuck';
+      res.where = `${g.s.ch}: ` + Object.values(g.s.lanes).filter(L => L.sc || L.q.length).map(L => `${L.id} at ${L.sc || '-'} line ${L.i}${L.wait ? ' (waiting)' : ''}`).join('; ');
+      res.game = g;
+      return res;
+    }
+
+    // the log point is reached: put the board back exactly as the code recorded it. At normal speed,
+    // so anything this sets off waits (and happens after loading, as it would have in the game)
+    // instead of carrying the story past the log point.
+    g.opts.speed = 1;
+    const s = g.s;
+    // a recalled message the player had already dealt with
+    Object.keys(s.once).forEach(id => {
+      const k = db.items[id].def.segs.findIndex((x, i) => want.pins.has(`${id}.${i + 1}`));
+      if (k < 0 || s.once[id] === 'gone') return;
+      s.once[id] = 'gone';
+      s.onceSeg[id] = k;
+      g.fact('once-open:' + id);
+      g.fact('once-gone:' + id);
+    });
+    Object.keys(want.solved).forEach(qid => {
+      const it = db.items[qid];
+      if (it && !s.solved[qid]) { g.answer(qid, it.def.answer, want.solved[qid]); guess(`${qid} was solved after the replay reached the log point`); }
+    });
+    s.pinned.slice().forEach(id => { if (known(id) && !want.pins.has(id)) g.unpin(id); });
+    want.pins.forEach(id => { if (db.items[id] && !g.pinned(id)) g.pin(id); });
+    Object.keys(s.tries).forEach(id => { if (known(id)) delete s.tries[id]; });
+    Object.assign(s.tries, want.tries);
+    s.hints = code.hints;
+    // what the player had certainly read: everything from earlier chapters, and whatever they pinned
+    Object.values(db.items).forEach(it => {
+      if (!['mail', 'hist', 'photo', 'note', 'shot', 'moment'].includes(it.type) || want.unseen.has(it.id)) return;
+      const earlier = db.chapters.findIndex(c => c.id === it.ch) < tci;
+      if ((earlier && g.visible(it.id)) || want.pins.has(it.id) || want.seen.has(it.id)) s.facts['seen:' + it.id] = true;
+    });
+    Object.keys(s.unread).forEach(k => { s.unread[k] = 0; });
+    s.lastLog = Object.assign({}, s.lastLog, { payload: null });
+    g.sealLog();
+    res.ok = true;
+    res.state = s;
+    res.game = g;
+    res.rounds = rounds;
+    return res;
+  };
+
   /* ---------- headless playthrough: proves the pilot can be finished ---------- */
   FD.simulate = function (db, opts) {
     opts = opts || {};
@@ -852,6 +1376,19 @@
     const queue = [];
     // opts.from: carry on from a saved game (as the page would load it) instead of starting a new one
     const g = new Game(db, opts.from ? JSON.parse(JSON.stringify(opts.from)) : null, { speed: 0, scheduler: { set: f => { queue.push(f); return queue.length; }, clear: () => {} } });
+    // opts.onLog(state, data): a copy of the game at each log point, taken as the page takes it,
+    // once whatever reached the log point has finished
+    let logs = [];
+    const flush = () => { if (!logs.length) return; g.sealLog(); const copy = JSON.parse(JSON.stringify(g.s)); logs.forEach(d => opts.onLog(copy, d)); logs = []; };
+    if (opts.onLog) {
+      g.on((kind, d) => { if (kind === 'logpoint') logs.push(d); });
+      // each thing the player does is one step: the copy is taken when it has finished, before the next
+      let depth = 0;
+      ['choose', 'see', 'pin', 'unpin', 'answer', 'open', 'viewProfile', 'viewMoments', 'unlock', 'openOnce', 'pinOnce', 'closeOnce', 'dismiss'].forEach(m => {
+        const f = g[m];
+        g[m] = function (...a) { depth++; try { return f.apply(this, a); } finally { if (!--depth) flush(); } };
+      });
+    }
     if (g.s) g.resume(); else g.newGame();
     const delivered = () => {
       const set = new Set();
@@ -864,8 +1401,13 @@
       if (['msg', 'shot'].includes(it.type) ? del.has(id) : ['seg', 'once'].includes(it.type) ? false : g.canSee(id) && !(it.def.lock && g.locked(id))) g.pin(id);
     };
     const sig = () => [Object.keys(g.s.facts).length, Object.keys(g.s.revealed).length, g.s.pinned.length, Object.keys(g.s.solved).length, g.s.cards.length].join('/');
+    // strategy 'random' (opts.seed): a player who wanders. Any option, any order, looks at some things and
+    // not others, pins a few, sometimes changes their mind, gets codes and answers wrong, asks for hints.
+    // When a round would get nowhere it does everything, as 'first' would, so it always finishes.
+    if (strategy === 'random') return wander(db, g, queue, flush, opts, sig, delivered, pinIfCan);
     let rounds = 0;
     while (rounds++ < 5000) {
+      flush();
       if (opts.stopAt && g.has(opts.stopAt)) break;
       if (g.s.ended) break;
       if (queue.length) { queue.shift()(); continue; }
@@ -911,8 +1453,78 @@
         return { ok: false, strategy, ch: g.s.ch, rounds, hint: g.hint(), unsolved: open.map(q => q.id), lanes, game: g };
       }
     }
+    flush();
     return { ok: !!(g.s.ended || (opts.stopAt && g.has(opts.stopAt))), strategy, ch: g.s.ch, rounds, game: g };
   };
+  function wander(db, g, queue, flush, opts, sig, delivered, pinIfCan) {
+    let a = (opts.seed || 1) >>> 0;
+    const rnd = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const maybe = p => rnd() < p, pick = arr => arr[Math.floor(rnd() * arr.length)];
+    const wrongCode = it => { const c = it.def.lock.codes || []; let w = '0000'; while (c.includes(w)) w = String(Math.floor(rnd() * 9000) + 1000); return w; };
+    const everything = () => {
+      const del = delivered();
+      g.list('thread').forEach(it => { if (!g.has('open:' + it.id)) g.open(it.id); });
+      g.open(null);
+      Object.keys(db.people).forEach(pid => { if (pid !== 'sandy' && pid !== 'sys' && g.contact(pid)) { if (!g.has('profile:' + pid)) g.viewProfile(pid); if (!g.has('moments:' + pid) || g.momentsOf(pid).some(it => !g.seen(it.id))) g.viewMoments(pid); } });
+      g.list('device').forEach(it => { if (g.locked(it.id)) g.unlock(it.id, it.def.lock.codes[0]); });
+      ['mail', 'hist', 'photo', 'note'].forEach(t => g.list(t).forEach(it => { if (g.canSee(it.id) && !g.seen(it.id)) g.see(it.id); }));
+      g.list('note').forEach(it => { if (g.canSee(it.id) && g.locked(it.id)) g.unlock(it.id, it.def.lock.codes[0]); });
+      Object.keys(g.s.once).forEach(id => { if (g.s.once[id] === 'sealed') { g.openOnce(id); g.pinOnce(id, Math.floor(rnd() * db.items[id].def.segs.length)); g.closeOnce(id); } });
+      db.questions.filter(q => g.reached(q.ch) && !g.s.solved[q.id]).forEach(q => {
+        q.proof.forEach(p => pinIfCan(p, del));
+        const ps = q.proof.filter(p => g.pinned(p));
+        if (ps.length) g.answer(q.id, q.answer, pick(ps));
+      });
+      // a trigger that waits for something pinned
+      db.triggers.forEach(t => { if (!g.s.fired[t.id] && g.reached(t.ch)) String(t.when).split(/\s+/).filter(x => x.startsWith('pin:')).forEach(x => pinIfCan(x.slice(4), delivered())); });
+    };
+    let rounds = 0;
+    while (rounds++ < 8000) {
+      flush();
+      if (g.s.ended) break;
+      if (queue.length) { queue.shift()(); continue; }
+      if (g.s.cards.length) { g.dismiss(); continue; }
+      const waiting = Object.values(g.s.lanes).filter(L => L.wait);
+      // usually answers straight away; sometimes leaves a chat waiting and looks around first
+      if (waiting.length && maybe(0.75)) { const L = pick(waiting); g.choose(L.id, Math.floor(rnd() * L.wait.opts.length)); continue; }
+      const before = sig();
+      g.list('thread').forEach(it => { if (!g.has('open:' + it.id) && maybe(0.5)) g.open(it.id); });
+      g.open(null);
+      Object.keys(db.people).forEach(pid => {
+        if (pid === 'sandy' || pid === 'sys' || !g.contact(pid)) return;
+        if (maybe(0.15)) g.viewProfile(pid);
+        if (maybe(0.15)) g.viewMoments(pid);
+      });
+      g.list('device').forEach(it => { if (g.locked(it.id) && maybe(0.4)) { if (maybe(0.3)) g.unlock(it.id, wrongCode(it)); else g.unlock(it.id, it.def.lock.codes[0]); } });
+      ['mail', 'hist', 'photo', 'note', 'shot', 'moment'].forEach(t => g.list(t).forEach(it => { if (g.canSee(it.id) && !g.seen(it.id) && !(it.def.lock && g.locked(it.id)) && maybe(0.3)) g.see(it.id); }));
+      g.list('note').forEach(it => { if (g.canSee(it.id) && g.locked(it.id) && maybe(0.4)) { if (maybe(0.3)) g.unlock(it.id, wrongCode(it)); else { g.unlock(it.id, it.def.lock.codes[0]); g.see(it.id); } } });
+      Object.keys(g.s.once).forEach(id => {
+        if (g.s.once[id] !== 'sealed' || !maybe(0.4)) return;
+        g.openOnce(id);
+        if (maybe(0.85)) g.pinOnce(id, Math.floor(rnd() * db.items[id].def.segs.length));
+        g.closeOnce(id);
+      });
+      const del = delivered();
+      ['mail', 'hist', 'photo', 'note', 'shot', 'moment'].forEach(t => g.list(t).forEach(it => { if (g.seen(it.id) && maybe(0.2)) pinIfCan(it.id, del); }));
+      del.forEach(id => { if (maybe(0.15)) pinIfCan(id, del); });
+      // and changes their mind about something that isn't proof
+      g.s.pinned.slice().forEach(id => { if (!g.usedAsProof(id) && db.items[id] && db.items[id].type !== 'seg' && maybe(0.04)) g.unpin(id); });
+      db.questions.filter(q => g.reached(q.ch) && !g.s.solved[q.id]).forEach(q => {
+        if (maybe(0.3)) q.proof.forEach(p => { if (maybe(0.5)) pinIfCan(p, del); });
+        const ps = q.proof.filter(p => g.pinned(p));
+        if (!ps.length || !maybe(0.4)) return;
+        if (maybe(0.3)) g.answer(q.id, (q.answer + 1) % Math.max(2, (q.options || []).length || 2), pick(ps));
+        else g.answer(q.id, q.answer, pick(ps));
+      });
+      if (maybe(0.01)) g.hint();
+      if (sig() !== before) continue;
+      if (waiting.length) { const L = pick(waiting); g.choose(L.id, Math.floor(rnd() * L.wait.opts.length)); continue; }
+      everything();
+      if (sig() === before) return { ok: false, strategy: 'random', seed: opts.seed, ch: g.s.ch, rounds, hint: g.hint(), game: g };
+    }
+    flush();
+    return { ok: !!g.s.ended, strategy: 'random', seed: opts.seed, ch: g.s.ch, rounds, game: g };
+  }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = FD;
 })(typeof window !== 'undefined' ? window : globalThis);

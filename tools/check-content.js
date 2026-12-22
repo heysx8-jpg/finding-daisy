@@ -4,7 +4,8 @@
    It loads the engine and every chapter, then reports:
    - errors: broken jumps, unknown ids, missing scenes, emojis (the game cannot ship with these)
    - warnings: things that are probably mistakes (scenes nothing starts, flags nobody sets, ages)
-   - two automatic playthroughs from the first message to the end of the story so far
+   - two automatic playthroughs from the first message to the end of the story so far, and a check
+     that every log point on the way can be carried to another browser by its travel code
    - word counts, and the lines marked "# REVIEW" for a native speaker */
 'use strict';
 const fs = require('fs');
@@ -58,6 +59,13 @@ if (!res.errors.length) {
       line('  hint shown: ' + r.hint);
     }
   });
+  // travel codes: every log point of these playthroughs, and of a few wandering players, can be carried
+  // to a new game and back (tools/test-codes.js has the details, and more players)
+  if (simOk) {
+    const tc = require('./test-codes.js').run(FD, db, { quiet: true, seeds: 6 });
+    if (tc.fails.length) { simOk = false; line(`Travel codes: PROBLEMS (${tc.fails.length}). Run node tools/test-codes.js for the details.`); tc.fails.slice(0, 12).forEach(x => line('  x ' + x)); }
+    else line(`Travel codes: all ${tc.count} log points of ${tc.players} playthroughs carried to a new game and back (a Chapter 2 code is about ${tc.avg} characters).`);
+  }
   line('');
 }
 

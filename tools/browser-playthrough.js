@@ -1,14 +1,17 @@
 /* Finding Daisy: plays Chapters 0 to 2 through the real interface in headless Chrome or Edge,
-   then tries the saves (slots, log points, save codes), the light theme and the Chinese phone labels.
+   then tries the saves (your own code, travel codes, log points, long codes, an old slot), the light
+   theme and the Chinese phone labels.
    Needs only Node (18 or later) and a Chrome or Edge install; no packages.
 
    1. Serve the game:   python -m http.server 8765 --directory game
-   2. Run:              node tools/browser-playthrough.js [address] [width] [height] [--phone] [--offline] [--noscript]
+   2. Run:              node tools/browser-playthrough.js [address] [width] [height] [--phone] [--offline] [--noscript] [--port=N]
                         e.g. node tools/browser-playthrough.js http://127.0.0.1:8765/ 400 820
       A file:/// address works too, such as the offline copy in dist/.
       --phone     a phone screen (390 by 844 unless you give a size), with touch
       --offline   the network switched off: fails if the page tries to reach the internet
       --noscript  only takes a screenshot of the page with scripts switched off
+      --port=N    the port Chrome is driven through (normally 9300 plus a tenth of the width), so
+                  two runs at once can't meet
    Screenshots go to tools/playthrough-shots/. Set CHROME to the browser's path if it isn't found.
    The script steps through the story as a player would, so if you change the story's order of events,
    update the steps below to match. */
@@ -22,6 +25,7 @@ const ARGS = process.argv.slice(2);
 const FLAGS = new Set(ARGS.filter(a => a.startsWith('--')));
 const POS = ARGS.filter(a => !a.startsWith('--'));
 const PHONE = FLAGS.has('--phone'), OFFLINE = FLAGS.has('--offline'), NOSCRIPT = FLAGS.has('--noscript');
+const PORT = +((ARGS.find(a => /^--port=\d+$/.test(a)) || '').slice(7)) || 0;
 const URL = POS[0] || 'http://127.0.0.1:8765/';
 const W = +POS[1] || (PHONE ? 390 : 1280), H = +POS[2] || (PHONE ? 844 : 860);
 const OUT = path.join(__dirname, 'playthrough-shots', [W, PHONE && 'phone', OFFLINE && 'offline', NOSCRIPT && 'noscript', URL.startsWith('file:') && 'file'].filter(Boolean).join('-'));
@@ -88,7 +92,7 @@ async function launch(port) {
 
 /* ---------- the playthrough ---------- */
 (async () => {
-  const b = await launch(9300 + Math.round(W / 10) + (URL.startsWith('file:') ? 1 : 0));
+  const b = await launch(PORT || 9300 + Math.round(W / 10) + (URL.startsWith('file:') ? 1 : 0));
   let failed = false;
   const step = async (label, fn) => {
     try { await fn(); console.log('ok   ' + label); }
@@ -396,35 +400,8 @@ async function launch(port) {
       await b.shot('62-finale');
       await b.click('#overlay [data-act=dismiss]', 400);
     });
-    await step('saves: a slot, a log point and a save code', async () => {
-      await b.click('#top [data-act=saves]', 400); await b.shot('63-saves');
-      await b.click('#overlay [data-act=slot-save][data-n="1"]', 500);
-      await b.until(`/Chapter 2/.test(document.querySelector('#overlay .svlist').textContent)`);
-      // saving over a full slot asks first
-      await b.click('#overlay [data-act=slot-save][data-n="1"]', 300);
-      if (!await b.has('#overlay [data-act=slot-yes]')) throw new Error('saving over a full slot did not ask first');
-      await b.shot('63b-overwrite');
-      await b.click('#overlay [data-act=slot-yes]', 500);
-      await b.until(`!!document.querySelector('#overlay .saves')`);
-      const n = await b.js(`document.querySelectorAll('#overlay .svlist')[1].querySelectorAll('[data-act=load]').length`);
-      note('log points kept', n);
-      if (n < 8) throw new Error('expected at least eight log points by now');
-      // load the log point at the start of Chapter 2: its chapter card shows again
-      await b.js(`(()=>{const li=[...document.querySelectorAll('#overlay .svlist')[1].querySelectorAll('.sv')].find(x=>/Start of Chapter 2/.test(x.querySelector('b').textContent)); li.querySelector('[data-act=load]').click(); return true;})()`);
-      await b.until(`!!document.querySelector('#overlay:not([hidden]) .card-chapter [data-act=dismiss]')`); await b.shot('64-loaded-logpoint');
-      await b.click('#overlay [data-act=dismiss]', 300);
-      // a damaged code is refused, a good one loads
-      await b.click('#top [data-act=saves]', 300);
-      await b.click('#overlay [data-act=import-open]', 200);
-      await b.js(`(()=>{const t=document.getElementById('code-in'); t.value='FD1.abc'; t.dispatchEvent(new Event('input',{bubbles:true})); return true;})()`);
-      await sleep(150); await b.click('#overlay [data-act=import]', 400);
-      note('damaged code', await b.js(`(document.querySelector('#overlay .warn[role=alert]')||{}).textContent || 'NO MESSAGE'`));
-      const len = await b.js(`(async()=>{const c=await FD.Saves.encode(JSON.parse(localStorage.getItem('finding-daisy-save-v1'))); const t=document.getElementById('code-in'); t.value=c; t.dispatchEvent(new Event('input',{bubbles:true})); return c.length;})()`);
-      note('save code', `${len} characters`);
-      await sleep(150); await b.click('#overlay [data-act=import]', 800);
-      await b.until(`/Loaded from the code/.test(document.getElementById('toast').textContent)`, 4000);
-      if (await b.has('#overlay:not([hidden]) .saves')) throw new Error('the Saves window stayed open after loading a code');
-    });
+    // the saves have their own function, below the playthrough
+    await savesChecks({ b, step, note, dismissCard });
     await step('light screens and Chinese labels', async () => {
       await b.click('#top [data-act=settings]', 200);
       await b.click('#overlay [data-act=set][data-k=theme][data-v=light]', 150);
@@ -473,3 +450,183 @@ async function launch(port) {
   await b.close();
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('FAIL ' + e.message); process.exit(1); });
+
+/* ---------- the saves: your own code, travel codes, log points, long codes, an old slot ----------
+   Kept apart from the story steps above (which may change with the story). Runs at the end of
+   Chapter 2, with the finale closed, and leaves a game running for the steps after it. */
+async function savesChecks({ b, step, note, dismissCard }) {
+  const typeCode = async text => { await b.js(`(()=>{const t=document.getElementById('own-code'); t.value=${JSON.stringify(text)}; t.dispatchEvent(new Event('input',{bubbles:true})); return true;})()`); await sleep(120); };
+  // the running game, as the page keeps it: where it is, and every chat's messages
+  const shape = s => `({ch:${s}.ch, clock:${s}.clock, gid:${s}.gid, threads:JSON.stringify(Object.fromEntries(Object.entries(${s}.threads).map(([k,v])=>[k,v.map(m=>m.k).join(',')]))), solved:Object.keys(${s}.solved).length, pinned:${s}.pinned.length})`;
+  const current = () => b.js(`(()=>{const s=JSON.parse(localStorage.getItem('finding-daisy-save-v1')); return ${shape('s')};})()`);
+  const msg = () => b.js(`(document.querySelector('.code-msg')||{}).textContent||''`);
+  const recap = async () => { await b.until(`!!document.querySelector('#overlay .recap [data-act=recap-load]')`, 15000); return b.js(`document.querySelector('#overlay .recap').textContent`); };
+  const openSaves = async () => { await b.click('#top [data-act=saves]', 400); await b.until(`!!document.querySelector('#overlay .saves #own-code')`); };
+  const closeSaves = () => b.click('#overlay .saves [data-act=close]', 300);
+  const newGame = async () => {
+    await b.click('#top [data-act=settings]', 200);
+    await b.click('#overlay [data-act=reset]', 200);
+    await b.click('#overlay [data-act=reset-yes]', 600);
+    await dismissCard();
+  };
+  const loaded = async () => { if (await b.has('#overlay:not([hidden]) .saves, #overlay:not([hidden]) .recap')) throw new Error('a window stayed open after loading'); };
+  let before = null, travel = '';
+
+  await step('saves: a game under your own code, saved twice', async () => {
+    await openSaves(); await b.shot('63-saves');
+    // capitals and spaces round it don't matter: the code is kept as "harbour"
+    await typeCode('  Harbour ');
+    await b.click('#overlay [data-act=code-save]', 300);
+    await b.until(`FD.Saves.codes().some(c=>c.name==='harbour')`, 6000);
+    await b.until(`/Saved under/.test((document.querySelector('#overlay .code-msg')||{}).textContent||'')`);
+    before = await current();
+    const saved = await b.js(`FD.Saves.loadCode('harbour').then(s=>${shape('s')})`);
+    if (JSON.stringify(saved) !== JSON.stringify(before)) throw new Error('what was saved is not the game that is running');
+    const t1 = await b.js(`FD.Saves.findCode('harbour').savedAt`);
+    await sleep(50);
+    // the same game again: it updates the code, without asking
+    await b.click('#overlay [data-act=code-save]', 300);
+    if (await b.has('#overlay [data-act=code-save-yes]')) throw new Error('saving the same game again asked first');
+    await b.until(`FD.Saves.findCode('harbour').savedAt > ${t1}`, 6000);
+    if (await b.js(`FD.Saves.codes().filter(c=>c.name==='harbour').length`) !== 1) throw new Error('saving again made a second entry');
+    travel = await b.js(`(document.querySelector('#overlay .sv.stack .travel code')||{}).textContent||''`);
+    if (!/^harbour-[0-9A-Z]{5}-/.test(travel)) throw new Error('no travel code shown for "harbour": ' + travel);
+    note('travel code', `${travel} (${travel.length} characters)`);
+    await b.shot('63b-saved-code');
+  });
+
+  await step('saves: a new game, then the code again on the title screen', async () => {
+    await closeSaves();
+    await newGame();
+    // the code is filled in; this is another game, so saving it under "harbour" asks first
+    await openSaves();
+    if (await b.js(`document.getElementById('own-code').value`) !== 'harbour') throw new Error('the code was not filled in');
+    await b.click('#overlay [data-act=code-save]', 300);
+    if (!await b.has('#overlay [data-act=code-save-yes]')) throw new Error('saving another game over "harbour" did not ask first');
+    await b.shot('63c-another-game');
+    await b.click('#overlay [data-act=close]', 300);
+    if (await b.js(`FD.Saves.findCode('harbour').gid`) !== before.gid) throw new Error('cancelling still saved over the code');
+    await closeSaves();
+    await b.click('#top [data-act=settings]', 200);
+    await b.click('#overlay [data-act=to-title]', 400);
+    await b.until(`!!document.querySelector('.title-screen #own-code')`);
+    await b.shot('63d-title-code');
+    await typeCode('harbour');
+    await b.click('.title-screen [data-act=code-resume]', 200);
+    const text = await recap();
+    if (!/Where you will be/.test(text) || !/Chapter 2/.test(text) || !/The story so far/.test(text)) throw new Error('the recap does not say where the game will be');
+    await b.shot('63e-recap-code');
+    await b.click('#overlay [data-act=recap-load]', 800);
+    await loaded();
+    const now = await current();
+    if (JSON.stringify(now) !== JSON.stringify(before)) throw new Error(`the resumed game is not the one saved (${now.ch} ${now.clock}, saved ${before.ch} ${before.clock})`);
+    note('resumed "harbour"', `${now.ch}, ${now.clock}, every chat as it was`);
+  });
+
+  await step('saves: a travel code, typed into a new game', async () => {
+    await newGame();
+    await openSaves();
+    // one wrong letter is caught
+    await typeCode(travel.slice(0, 8) + (travel[8] === '7' ? '8' : '7') + travel.slice(9));
+    await b.click('#overlay [data-act=code-resume]', 300);
+    note('mistyped travel code', await msg());
+    if (!/check out/.test(await msg())) throw new Error('a mistyped travel code was not refused');
+    // so is the right code with another word in front
+    await typeCode(travel.replace(/^harbour/, 'harbor'));
+    await b.click('#overlay [data-act=code-resume]', 300);
+    if (!/check out/.test(await msg())) throw new Error('a travel code with the wrong word was not refused');
+    // a code that was never saved here
+    await typeCode('nosuchcode');
+    await b.click('#overlay [data-act=code-resume]', 200);
+    await b.until(`/isn.t saved in this browser/.test((document.querySelector('.code-msg')||{}).textContent||'')`, 9000);
+    note('unknown code', await msg());
+    await typeCode(travel);
+    await b.click('#overlay [data-act=code-resume]', 100);
+    const text = await recap();
+    if (!/Where you will be/.test(text)) throw new Error('no recap for the travel code');
+    await b.shot('63f-recap-travel');
+    // where it should lead: the latest log point before the save, as that log point was kept
+    const want = await b.js(`(()=>{const c=FD.Saves.findCode('harbour'), l=FD.Saves.logs().find(x=>x.lp&&x.lp.payload===c.lp.payload); return {ch:c.lp.ch, clock:c.lp.clock, solved:l?l.solved:null, pinned:l?l.pinned:null, label:c.lp.label};})()`);
+    await b.click('#overlay [data-act=recap-load]', 800);
+    const now = await current();
+    if (now.ch !== want.ch || now.clock !== want.clock) throw new Error(`the travel code went to ${now.ch} ${now.clock}, not ${want.ch} ${want.clock}`);
+    if (want.solved == null) throw new Error('the log point the travel code leads to was not kept');
+    if (now.solved !== want.solved || now.pinned !== want.pinned) throw new Error(`the case board has ${now.solved} solved and ${now.pinned} pinned, not ${want.solved} and ${want.pinned}`);
+    note('travel code loaded', `${now.ch}, ${now.clock} ("${want.label}"): ${now.solved} solved, ${now.pinned} pinned, as at that log point`);
+    await dismissCard('63g-travel-loaded');
+  });
+
+  await step('saves: log points, with a recap before loading', async () => {
+    await openSaves();
+    const n = await b.js(`document.querySelectorAll('#overlay .lp-ch + .svlist [data-act=load], #overlay .svlist [data-act=load]').length`);
+    note('log points kept', n);
+    if (n < 8) throw new Error('expected at least eight log points by now');
+    note('log point headings', await b.js(`[...document.querySelectorAll('#overlay .lp-ch')].map(h=>h.textContent).join(' / ')`));
+    // a log point's travel code: shown under it when copied, and good
+    await b.js(`(()=>{const li=[...document.querySelectorAll('#overlay .sv')].find(x=>/Start of Chapter 2/.test(x.textContent)); li.querySelector('[data-act=copy-travel]').click(); return true;})()`);
+    await sleep(300);
+    const lpCode = await b.js(`(()=>{const li=[...document.querySelectorAll('#overlay .sv')].find(x=>/Start of Chapter 2/.test(x.textContent)); const c=li.querySelector('.travel code'); return c?c.textContent:'';})()`);
+    if (!lpCode) throw new Error('copying a log point\'s code did not show it');
+    const dec = await b.js(`(()=>{try{const d=FD.travel.decode(FD.build(), ${JSON.stringify(lpCode)}); return d.word+' '+d.target.ch+'/'+d.target.n;}catch(e){return 'refused: '+e.message;}})()`);
+    if (dec !== 'harbour 2/0') throw new Error('the log point\'s travel code reads as ' + dec);
+    await b.js(`(()=>{const li=[...document.querySelectorAll('#overlay .sv')].find(x=>/Start of Chapter 2/.test(x.textContent)); li.querySelector('[data-act=load]').click(); return true;})()`);
+    const text = await recap();
+    if (!/Chapter 1\./.test(text) || !/Chapter 2/.test(text)) throw new Error('the recap does not tell the story so far');
+    await b.shot('63h-recap-logpoint');
+    await b.click('#overlay [data-act=recap-load]', 600);
+    await b.until(`!!document.querySelector('#overlay:not([hidden]) .card-chapter [data-act=dismiss]')`); await b.shot('63i-loaded-logpoint');
+    await b.click('#overlay [data-act=dismiss]', 300);
+  });
+
+  await step('saves: long codes, damaged, old and current', async () => {
+    await openSaves();
+    await typeCode('FD1.abc');
+    await b.click('#overlay [data-act=code-resume]', 300);
+    await b.until(`!!document.querySelector('#overlay .recap .warn')`);
+    note('damaged long code', await b.js(`document.querySelector('#overlay .recap .warn').textContent`));
+    await b.click('#overlay [data-act=recap-cancel]', 300);
+    // a long code from a browser that couldn't compress (FD0.)
+    const len0 = await b.js(`(()=>{const u8=new TextEncoder().encode(localStorage.getItem('finding-daisy-save-v1')); let bin=''; for (let i=0;i<u8.length;i++) bin+=String.fromCharCode(u8[i]); const c='FD0.'+btoa(bin).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''); const t=document.getElementById('own-code'); t.value=c; t.dispatchEvent(new Event('input',{bubbles:true})); return c.length;})()`);
+    await b.click('#overlay [data-act=code-resume]', 200);
+    await recap();
+    await b.click('#overlay [data-act=recap-load]', 600);
+    await b.until(`/Loaded from the long code/.test(document.getElementById('toast').textContent)`, 4000);
+    await loaded();
+    // and the long exact copy, as Saves makes it now (FD1.)
+    await openSaves();
+    await b.until(`!!document.querySelector('#overlay [data-act=long-copy]:not([disabled])')`);
+    await b.click('#overlay [data-act=long-show]', 200);
+    const long = await b.js(`document.getElementById('code-out').value`);
+    if (!/^FD1\./.test(long)) throw new Error('the long exact copy is not a long code');
+    await typeCode(long);
+    await b.click('#overlay [data-act=code-resume]', 200);
+    await recap();
+    await b.click('#overlay [data-act=recap-load]', 600);
+    await b.until(`/Loaded from the long code/.test(document.getElementById('toast').textContent)`, 4000);
+    await loaded();
+    note('long codes', `FD0. (${len0} characters) and FD1. (${long.length}) both load`);
+  });
+
+  await step('saves: a slot from the earlier version still loads', async () => {
+    // a slot as the previous version kept it: a game without the fields travel codes added
+    await b.js(`(async()=>{const s=JSON.parse(localStorage.getItem('finding-daisy-save-v1')); ['gid','picks','lpn','lastLog','picksPartial'].forEach(k=>delete s[k]); const code=await FD.Saves.encode(s); localStorage.setItem('finding-daisy-slots-v1', JSON.stringify({1:{id:'slot1',label:'Chapter 2: Yulin',kind:'slot',ch:s.ch,clock:s.clock,savedAt:Date.now()-3600000,code},2:null,3:null})); return true;})()`);
+    // leave the game first, or it saves itself as the page reloads
+    await b.click('#top [data-act=settings]', 200);
+    await b.click('#overlay [data-act=to-title]', 400);
+    await b.goto(URL);
+    await b.until(`!!document.querySelector('.title-screen [data-act=saves]')`);
+    await b.click('.title-screen [data-act=saves]', 400);
+    await b.until(`[...document.querySelectorAll('#overlay .sv b')].some(x=>x.textContent==='Slot 1')`);
+    await b.shot('63j-old-slot');
+    await b.js(`(()=>{const li=[...document.querySelectorAll('#overlay .sv')].find(x=>x.querySelector('b').textContent==='Slot 1'); li.querySelector('[data-act=load]').click(); return true;})()`);
+    const text = await recap();
+    if (!/Chapter 2/.test(text)) throw new Error('the old slot\'s recap is wrong');
+    await b.click('#overlay [data-act=recap-load]', 800);
+    await b.until(`/Loaded/.test(document.getElementById('toast').textContent)`, 4000);
+    await loaded();
+    // the old game now has an id, and a travel code from the start of its chapter
+    const up = await b.js(`(()=>{const s=JSON.parse(localStorage.getItem('finding-daisy-save-v1')); return (s.gid?'id ':'no id ')+(s.lastLog&&s.lastLog.payload?'code '+s.lastLog.label:'no code');})()`);
+    note('old slot', up);
+    if (!/^id code/.test(up)) throw new Error('the old game did not get an id and a travel code: ' + up);
+  });
+}
