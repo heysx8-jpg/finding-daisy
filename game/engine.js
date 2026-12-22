@@ -6,6 +6,10 @@
   'use strict';
   const FD = root.FD = root.FD || {};
   FD.version = 1;
+  /* the edition of the story. It goes up when a rewrite leaves games saved before it out of step with
+     the chapters, so that those games start their chapter again (see FD.restory).
+     2: the move to London, Melbourne and Guangzhou, 22 December 2026 */
+  FD.story = 2;
   FD.chapters = FD.chapters || [];
   FD.chapter = def => { FD.chapters.push(def); };
   /* a short fingerprint of a piece of script, so a save can tell when a scene has been rewritten */
@@ -229,10 +233,17 @@
        lpn: the log points so far in this chapter (its start is 0, each time card adds one).
        lastLog: the latest log point, with its travel code (the part after the player's own code). */
     fresh() {
-      return { v: FD.version, ch: null, clock: '2026-11-30T21:00', facts: {}, revealed: {}, laid: {}, hsig: {}, sig: {}, threads: {}, unread: {}, lanes: {}, pinned: [], once: {}, onceSeg: {}, solved: {}, tries: {}, fired: {}, log: [], cards: [], vt: {}, ended: false, hints: 0, checkpoints: {}, started: Date.now(), gid: FD.newId(), picks: {}, lpn: 0, lastLog: null };
+      return { v: FD.version, story: FD.story, ch: null, clock: '2026-11-30T21:00', facts: {}, revealed: {}, laid: {}, hsig: {}, sig: {}, threads: {}, unread: {}, lanes: {}, pinned: [], once: {}, onceSeg: {}, solved: {}, tries: {}, fired: {}, log: [], cards: [], vt: {}, ended: false, hints: 0, checkpoints: {}, started: Date.now(), gid: FD.newId(), picks: {}, lpn: 0, lastLog: null };
     }
     newGame() { this.s = this.fresh(); this.startChapter(this.db.chapters[0].id); }
     load(s) {
+      // a game saved before the story was rewritten starts its chapter again (FD.restory)
+      if ((s.story || 1) < FD.story) {
+        const again = FD.restory(this.db, s);
+        if (!again) { this.s = null; return; }
+        s = again;
+        this.migrated = 'story';
+      }
       this.s = s;
       ['hsig', 'vt', 'checkpoints', 'once', 'onceSeg', 'fired', 'tries', 'unread', 'laid'].forEach(k => { s[k] = s[k] || {}; });
       Object.keys(s.once).forEach(id => { if (s.once[id] === 'open') { s.once[id] = 'gone'; s.facts['once-gone:' + id] = true; } });
@@ -1525,6 +1536,25 @@
     flush();
     return { ok: !!g.s.ended, strategy: 'random', seed: opts.seed, ch: g.s.ch, rounds, game: g };
   }
+
+  /* A game saved before the story was last rewritten tells an older story in its chats, notes and thoughts,
+     so it can't simply carry on. Instead, the chapters before its own are played through again with the
+     story as it is now (as a careful player would: pinning only what proves an answer), and its own
+     chapter starts afresh. It stays the same game: the same id, play time and hints used.
+     Returns the new state, the same state if it is already up to date, or null if this can't be done. */
+  FD.restory = function (db, old) {
+    if (!old || (old.story || 1) >= FD.story) return old;
+    const ch = db.chapters.some(c => c.id === old.ch) ? old.ch : db.chapters[0].id;
+    let sim;
+    try { sim = FD.simulate(db, { strategy: 'last', stopAt: 'chapter:' + ch }); } catch (e) { return null; }
+    const s = sim && sim.ok && sim.game.s;
+    if (!s || s.ch !== ch) return null;
+    sim.game.sealLog();
+    s.gid = old.gid || 'g' + Number(old.started || 0).toString(36);
+    if (old.started) s.started = old.started;
+    s.hints = old.hints || 0;
+    return JSON.parse(JSON.stringify(s));
+  };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = FD;
 })(typeof window !== 'undefined' ? window : globalThis);

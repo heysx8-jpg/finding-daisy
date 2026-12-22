@@ -12,7 +12,7 @@ Chapters 0 to 2 are playable, about an hour in all. The game is plain HTML, CSS 
 
 It works on a computer, a tablet or a phone held upright, and every push to `main` updates it a minute or two later. On an iPhone, open the link in Safari. To play full screen with its own icon, tap Share, then Add to Home Screen, and play from the icon.
 
-The game saves itself in the browser as you play. Safari can clear a website's saves if you don't visit it for a week or so, but a Home Screen icon keeps its own. Before a long break, keep a save code too: tap the save icon at the top, then Copy a save code.
+The game saves itself in the browser as you play. To keep a game, tap the save icon at the top, make up a code of your own (such as `harbour`) and save; type the code again later to carry on. Safari can clear a website's saves if you don't visit it for a week or so (a Home Screen icon keeps its own), so before a long break also write down the travel code shown under your code: it works in any browser, and takes you back to your latest log point.
 
 Other ways to play:
 

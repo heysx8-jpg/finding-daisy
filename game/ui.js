@@ -1039,6 +1039,11 @@
       ${ui.showLong && ui.longCode ? `<label class="field-l" for="code-out">The long code (${Math.round(ui.longCode.length / 1024)} KB of text)</label><textarea class="copy-src code" id="code-out" readonly>${esc(ui.longCode)}</textarea>` : ''}` : ''}
       <div class="row-btns"><button class="btn primary" data-act="close" data-autofocus>Done</button></div></div>`;
   }
+  // what a game saved before the story was rewritten does instead of carrying on (FD.restory)
+  function rewrittenNote(chId) {
+    const ch = DB.chapters.find(x => x.id === chId) || {};
+    return `The story has been rewritten since this game was saved, so it starts again at the beginning of ${ch.kicker || 'its chapter'}, with the chapters before it played through for you.`;
+  }
   /* before anything loads: where it leads, and the story so far */
   function recapHTML(m) {
     const head = `<div class="modal recap" role="dialog" aria-modal="true" aria-labelledby="rc-h"><h2 id="rc-h">${esc(m.title)}</h2>`;
@@ -1053,6 +1058,7 @@
       <h3>Where you will be</h3><p><b>${esc(ch.kicker || '')}${ch.title ? ': ' + esc(ch.title) : ''}</b><br>${esc(shortWhen(st.clock))}${at ? `<br><small>${esc(at)}</small>` : ''}</p>
       <h3>The case board</h3><p>${p.solved} of ${p.total} questions solved · ${p.pinned} thing${p.pinned === 1 ? '' : 's'} pinned</p>
       ${thought ? `<h3>Sandy\u2019s last thought</h3><p class="sandy-says">${esc(thought)}</p>` : ''}
+      ${m.redone ? `<p class="warn">${esc(rewrittenNote(st.ch))}</p>` : ''}
       ${m.lost ? '<p class="warn">The story has changed since this code was made, so some earlier choices couldn\u2019t be carried over: those parts take their first option.</p>' : m.approx ? '<p class="site">A few details had to be guessed, so this may differ a little from the game as you left it.</p>' : ''}
       <div class="row-btns"><button class="btn" data-act="recap-cancel">Cancel</button><button class="btn primary" data-act="recap-load" data-autofocus>${m.from === 'code' ? 'Resume' : 'Load'}</button></div></div>`;
   }
@@ -1083,6 +1089,12 @@
     // a moment for "Opening..." to show: a travel code is played through before it can be shown
     setTimeout(() => {
       Promise.resolve().then(o.open).then(r => {
+        // a game saved before the story was rewritten: show what will actually load
+        if (!r || !r.state || (r.state.story || 1) >= FD.story) return r;
+        const again = FD.restory(DB, r.state);
+        if (!again) throw new Error('This game was saved before the story was rewritten, and it couldn\u2019t be brought up to date. Start a new game instead.');
+        return Object.assign({}, r, { state: again, redone: true });
+      }).then(r => {
         if (!live()) return;
         Object.assign(ui.modal, r, { status: 'ready' });
         schedule();
@@ -1263,7 +1275,7 @@
     const g = new FD.Game(DB, save || null, { speed: settings.speed });
     g.on(onEvent);
     if (!g.s) g.newGame(); else g.resume();
-    if (save && g.migrated) setTimeout(() => toast('The story has changed since this game was saved, so it picks up at the start of the chapter.', 5000), 400);
+    if (save && g.migrated) setTimeout(() => toast(g.migrated === 'story' ? rewrittenNote(g.s.ch) : 'The story has changed since this game was saved, so it picks up at the start of the chapter.', g.migrated === 'story' ? 8000 : 5000), 400);
     SV.running = true;
     return g;
   }

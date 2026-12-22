@@ -419,7 +419,7 @@ async function launch(port) {
       await b.click('#overlay [data-act=close]', 200);
       await ninanRoot('discover'); await b.click('#phone [data-act=moments][data-pid=""]', 400); await b.shot('70-dark-moments');
     });
-    await step('a save from the pilot still loads', async () => {
+    await step('a save from the pilot loads, and starts its chapter again', async () => {
       // tools/fixtures/pilot-save-ch1.json was saved by the pilot (Chapters 0 and 1) part-way through Chapter 1
       const pilot = fs.readFileSync(path.join(__dirname, 'fixtures', 'pilot-save-ch1.json'), 'utf8');
       // leave the running game first, or it saves itself over the pilot's save as the page reloads
@@ -428,8 +428,12 @@ async function launch(port) {
       await b.js(`localStorage.setItem('finding-daisy-save-v1', ${JSON.stringify(pilot)}); true`);
       await b.goto(URL);
       await b.until(`!!document.querySelector('[data-act=continue]')`); await b.click('[data-act=continue]', 700);
-      await b.until(`/story has changed/.test(document.getElementById('toast').textContent)`, 4000);
+      // the pilot told an older story (Sydney, New York, Shenzhen): its chapter starts again, with the
+      // chapters before it played through again as the story is now
+      await b.until(`/story has been rewritten/.test(document.getElementById('toast').textContent) && /Chapter 1/.test(document.getElementById('toast').textContent)`, 6000);
       await dismissCard('71-pilot-save');
+      await openThread('daisy');
+      if (await b.js(`/Sydney|Shenzhen|New York|14\\.08/.test(document.getElementById('phone').textContent)`)) throw new Error('the pilot save still shows the old story');
       // Chapter 1 starts again from the top: Guin is waiting, and the game carries on as normal
       await openThread('guin');
       await b.until(`!!document.querySelector('#phone .reply')`, 8000);
