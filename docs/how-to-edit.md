@@ -13,6 +13,7 @@ Every word in the game lives in three files: `game/content/ch0.js` (Chapter 0, "
 | `game/icon.svg`, `icon-180.png`, `icon-512.png`, `manifest.webmanifest` | The icon a phone shows when the game is added to its home screen (drawn in `icon.svg`, saved as the two PNGs), and the name and colours that go with it | Only to change the icon |
 | `index.html` and `.nojekyll`, at the top of the project | The website's front door, which sends visitors to `game/`, and a blank file that tells GitHub Pages to serve every file exactly as it is | No: keep both |
 | `tools/check-content.js` | Checks your writing for mistakes | Run it after every change |
+| `tools/test-codes.js` | Tests travel codes more thoroughly than the content check does (section 3) | Run it after changing the engine or the saves |
 | `tools/browser-playthrough.js` | Plays Chapters 0 to 2 through in a real browser, then tries the saves | Run it before sharing a new version |
 | `tools/fixtures/pilot-save-ch1.json` | A game saved by the pilot, part-way through Chapter 1. The browser check loads it to make sure old saves still work | No |
 | `tools/build-offline.js` | Builds `dist/finding-daisy-offline.html`, the one-file copy for playing without internet | Rebuild it after every change |
@@ -25,9 +26,17 @@ Every word in the game lives in three files: `game/content/ch0.js` (Chapter 0, "
 - **Dev panel:** add `#dev` to the end of the address. It lets you jump to a chapter, restart or solve it, reveal everything, run two automatic playthroughs, switch to instant text and clear the running game.
 - In **Settings** you can set the text speed to Instant while you test, switch the phone and iPad between dark and light screens, and show the chat app's own labels in Chinese.
 
-**Saves.** The game saves itself as you play. It also keeps a **log point** at the start of each chapter and at each time card (the last ten), and the player has three **save slots** and **save codes** (a line of text that carries a game to another browser). All of these are under the Saves button at the top. After a big change, use Settings, then **Start again**; Start again keeps a log point first, so nothing is lost.
+**Saves.** The game saves itself as you play. Everything else is under the Saves button at the top, and the code box is also on the title screen.
 
-When you change a scene, a game saved in the middle of it can no longer pick up where it was. The game notices this when it loads, says so, and restarts that chapter from its beginning. Games saved anywhere else carry on as normal.
+- **Your own code.** The player makes up a code: 3 to 24 letters or numbers in any language, with hyphens allowed, such as `harbour`. Capitals and spaces around it don't matter. Save keeps the exact game at that moment, except while recalled messages are on screen. Typing the code again and choosing Resume carries on from that moment, in this browser or wherever the game is saved on claude.ai. Saving again under the same code updates it; the game asks first only if the code holds a different game. The last code used is filled in next time.
+- **Travel code.** Each saved code shows a travel code: the player's code, then about seventy letters and numbers in groups of five, such as `harbour-XVD12-402XE-…`. It works in any browser, even one where nothing was saved, and goes back to the latest log point at or before that save. It holds the player's choices rather than the game itself, so the game plays the story through again to rebuild it. A mistyped letter is caught, and the player's code is part of the check. A travel code for any log point is under that log point's Copy code button.
+- **Log points.** One at the start of each chapter, one at each time card, and one before anything else is loaded. The last thirty are kept. They are listed newest first under a heading for each chapter, with the time in the story, how many questions are solved, and how long ago they were made.
+- **A recap before loading.** Loading anything first shows the story so far (the end of each finished chapter), where the game will be, the case board, and Sandy's last thought. The player can still cancel.
+- **Older saves** still load. Slots from earlier versions are listed as "Slot 1" to "Slot 3", with Resume and Delete; new games are saved under codes instead. Long codes (starting `FD1.` or `FD0.`) go in the same box as the player's code. Saves still offers a long exact copy of the running game, for moving it between the online version and the offline copy.
+
+After a big change, use Settings, then **Start again**; Start again keeps a log point first, so nothing is lost.
+
+When you change a scene, a game saved in the middle of it can no longer pick up where it was. The game notices this when it loads, says so, and restarts that chapter from its beginning. Games saved anywhere else carry on as normal. Travel codes behave in a similar way. If a chapter has changed since the code was made, the game says so. That chapter's choices are taken as its first options, and a code for a log point in a changed chapter goes back to the start of that chapter. Travel codes reach as far as Chapter 15, with up to 31 time cards in a chapter; the content check says if a chapter goes beyond that.
 
 ## 3. Check your changes
 
@@ -42,11 +51,12 @@ It reports:
 - **Errors** (the game would break): a jump or `! run` to a scene that doesn't exist, a `reveal` or proof that points at nothing, a message from someone who isn't in `people`, a date in the wrong format, a photo, Moments picture or web-page picture that's missing, an emoji anywhere.
 - **Warnings** (worth a look): anything that looks like an age, a flag that is tested but never set, a scene that nothing starts, a dictionary word listed twice, a picture with no description.
 - **Two automatic playthroughs.** One pins everything and always takes the first choice; the other pins only the proof and takes the last choice. Both must reach the end. If one gets stuck, it says where.
+- **Travel codes.** Every log point of those two playthroughs, and of six made-up players who choose at random, is turned into a travel code. Each code is then typed into a new game and must rebuild the same game. `node tools/test-codes.js` does the same with twelve made-up players (`--seeds=40` for more). It also checks that a mistyped letter or a wrong code at the start is refused, and that a code from a changed chapter goes back to that chapter's start.
 - **Word counts** for each chapter, and every line marked `# REVIEW` (section 13).
 
 The last line reads `Result: OK` when there's nothing to fix.
 
-**In a real browser too.** If Chrome or Edge is installed, serve the game (section 2), then run `node tools/browser-playthrough.js`. It plays Chapters 0 to 2 through the actual screens, taking every step a player would. Then it saves to a slot (and checks that saving over a full slot asks first), loads a log point, refuses a damaged save code and loads a good one, switches to light screens and Chinese labels, and loads the pilot's saved game. It reports anything that breaks or any error in the browser, and saves screenshots to `tools/playthrough-shots/`. Add `--phone` to test on a phone screen with touch, or give a width and height, for example `node tools/browser-playthrough.js http://127.0.0.1:8765/ 400 820`. The script follows the story's order of events, so if you move events around, update its steps to match.
+**In a real browser too.** If Chrome or Edge is installed, serve the game (section 2), then run `node tools/browser-playthrough.js`. It plays Chapters 0 to 2 through the actual screens, taking every step a player would. Then it tries the saves. It saves the game under a code of its own twice, checking that the second save updates the first, and checks that saving a different game under it asks first. It starts a new game, types the code on the title screen and checks that every chat and the clock come back exactly. It refuses a mistyped travel code, a travel code with the wrong code at its start, and a code that was never saved. It types the travel code into a new game and checks the chapter, clock and case board. It also loads a log point, loads long codes old and new, and loads a slot from an earlier version, checking for a recap before each load. Then it switches to light screens and Chinese labels, and loads the pilot's saved game. It reports anything that breaks or any error in the browser, and saves screenshots to `tools/playthrough-shots/`. Add `--phone` to test on a phone screen with touch, or give a width and height, for example `node tools/browser-playthrough.js http://127.0.0.1:8765/ 400 820`. To run two at once, give each its own `--port=N` (any free number from 9700 up), the port the script uses to drive the browser. The script follows the story's order of events, so if you move events around, update its steps to match.
 
 ## 4. The offline copy
 
@@ -60,7 +70,7 @@ To check it, run `node tools/browser-playthrough.js file:///C:/path/to/finding_d
 
 - **iPhone:** the Files app's preview can't run games, and Safari won't open files saved on the phone. Install a free app that runs web pages, such as Documents by Readdle. Then touch and hold the file in Files, choose Share, and pick Documents.
 - **Android:** open the file with Chrome. If it opens in a plain viewer that says the game needs JavaScript, use "Open with" and choose Chrome.
-- **Before the flight:** turn on flight mode and play for a minute. Then close the app completely, open the file again, and check that Continue brings the game back. To move a game between the online version and the offline copy, use a save code.
+- **Before the flight:** turn on flight mode and play for a minute. Then close the app completely, open the file again, and check that Continue brings the game back. To move a game between the online version and the offline copy, type in the travel code (it goes back to the latest log point), or copy the long exact copy from Saves and paste it in (it keeps the game exactly).
 
 ## 5. The phone and WeeChat
 

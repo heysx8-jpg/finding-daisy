@@ -14,6 +14,8 @@
 
   const DB = FD.build();
   if (DB.problems.length) console.warn('[Finding Daisy] content problems:\n' + DB.problems.join('\n'));
+  // what the save lists show of a game's case board
+  SV.describe = st => FD.progress(DB, st);
   const DICT = DB.dict;
   const TERMS = DICT.filter(d => CJK.test(d.term)).map(d => d.term).sort((a, b) => b.length - a.length);
   const TERM_RE = TERMS.length ? new RegExp(TERMS.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g') : null;
@@ -21,7 +23,8 @@
 
   const SPEEDS = [['Relaxed', 1.4], ['Normal', 1], ['Fast', 0.5], ['Instant', 0]];
   const ONCE = [['15 s', 15], ['30 s', 30], ['Until I leave the chat', 0]];
-  let settings = Object.assign({ speed: 1, onceSecs: 15, tr: true, theme: 'dark', lang: 'en' }, SV.getSettings() || {});
+  // codeWord: the code the player last saved under or resumed, to fill in next time
+  let settings = Object.assign({ speed: 1, onceSecs: 15, tr: true, theme: 'dark', lang: 'en', codeWord: '' }, SV.getSettings() || {});
 
   let game = null;
   let ui = freshUI();
@@ -39,7 +42,7 @@
       phone: { app: null, tab: 'chats', stack: [], call: null, mail: null, note: null, hist: null },
       ipad: { app: null, mail: null, photo: null, note: null, hist: null },
       modal: null, menu: null, answers: {}, dict: '', code: '', codeFor: null, shake: false, devOut: '',
-      tr: {}, saveCode: '', showCode: false, importOpen: false, importText: '', importErr: '', pendingLog: null
+      tr: {}, codeIn: settings.codeWord || '', codeMsg: null, busy: '', longCode: '', showLong: false, showTravel: null, pendingLog: null
     };
   }
   function normPhone(p) {
@@ -228,15 +231,17 @@
     return dateStr(toD(s), true);
   }
   function ago(ms) {
-    const m = Math.round((Date.now() - ms) / 60000);
+    const m = Math.round((Date.now() - ms) / 60000), h = Math.round(m / 60);
     if (m < 1) return 'just now';
-    if (m < 60) return `${m} min ago`;
-    if (m < 1440) return `${Math.round(m / 60)} hr ago`;
+    if (m < 60) return m === 1 ? '1 minute ago' : `${m} minutes ago`;
+    if (m < 1440) return h === 1 ? '1 hour ago' : `${h} hours ago`;
     if (m < 2880) return 'yesterday';
     if (m < 10080) return `${Math.round(m / 1440)} days ago`;
     const d = new Date(ms);
     return `${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`;
   }
+  // a time in the story, short: "Fri 4 Dec, 07:30"
+  const shortWhen = s => { const d = toD(s); return isNaN(d) ? '' : `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MO[d.getUTCMonth()]}, ${T.hhmm(s)}`; };
 
   function pinBtn(id) {
     const on = game.pinned(id);
@@ -298,9 +303,12 @@
   }
 
   /* ---------- painting: replace a region only when its HTML changed ---------- */
+  let composing = false;
   function paint(id, html) {
     const el = document.getElementById(id);
     if (!el || painted[id] === html) return false;
+    // an input method is still putting a word together in a text box here: wait until it has finished
+    if (composing && el.contains(document.activeElement)) return false;
     const scrolls = {};
     el.querySelectorAll('[data-scroll]').forEach(s => { scrolls[s.dataset.scroll] = { top: s.scrollTop, end: s.scrollHeight - s.scrollTop - s.clientHeight < 80 }; });
     const ae = document.activeElement;
@@ -409,7 +417,7 @@
 
   /* ---------- title ---------- */
   function storageLine() {
-    return { cloud: 'Your progress saves in this browser and in your private storage on claude.ai.', full: 'Your progress saves in this browser.', local: 'Your progress saves in this browser.', none: 'This browser won\u2019t keep your progress: copy a save code from Saves before you leave.' }[SV.status()];
+    return { cloud: 'Your progress saves in this browser and in your private storage on claude.ai.', full: 'Your progress saves in this browser.', local: 'Your progress saves in this browser.', none: 'This browser won\u2019t keep your progress: write down your travel code from Saves before you leave.' }[SV.status()];
   }
   function titleHTML() {
     const has = !!SV.current(), any = SV.any();
@@ -418,6 +426,7 @@
       <h1>Finding Daisy</h1>
       <p class="tag">Nine days ago, Daisy stopped answering. You have your phone, her old iPad, and a few people who may not be telling you everything.</p>
       <div class="row-btns">${has ? '<button class="btn primary" data-act="continue" data-autofocus>Continue</button><button class="btn" data-act="new">New game</button>' : '<button class="btn primary" data-act="new" data-autofocus>Start</button>'}${any ? '<button class="btn" data-act="saves">Load</button>' : ''}<button class="btn ghost" data-act="settings">Settings</button></div>
+      <div class="note-box code-panel">${codeBox(false)}</div>
       <div class="note-box"><b>Content note.</b> This story deals with a missing person, debt and gambling, drug use, the fear that someone was drugged without knowing, blackmail, and a family cutting someone off. Nothing is shown explicitly. If any of it is close to home, look after yourself first.</div>
       <div class="note-box"><b>How to play</b><ul>
         <li>Read, reply and dig through Sandy's phone and Daisy's old iPad.</li>
@@ -427,7 +436,7 @@
         <li>Some messages don't stay long.</li>
         <li>Underlined Chinese words open the dictionary.</li>
         <li>Stuck? The light-bulb button at the top gives a nudge.</li>
-        <li>The game saves as you play and keeps a log point at every new chapter and scene. Save to a slot, or copy a save code to play somewhere else, from the Saves button.</li></ul></div>
+        <li>The game saves as you play and keeps a log point at every new chapter and scene. To keep a game, make up a code in Saves and save under it: type the code again any time to carry on. Its travel code carries the game to another browser.</li></ul></div>
       <p class="tag">Chapters 0 to 2, about an hour. ${esc(storageLine())}</p>
     </div>`;
   }
@@ -937,10 +946,15 @@
           <div class="row-btns"><button class="btn primary" data-act="close" data-autofocus>Done</button></div></div>`;
       }
       case 'saves': return savesModal();
-      case 'confirm-slot': {
-        const e = SV.slots()[m.n - 1];
-        return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cs-h"><h2 id="cs-h">Save over slot ${m.n}?</h2><p class="sub">It holds ${esc(chapterLine(e))}, ${esc(fullWhen(e.clock))}, saved ${esc(ago(e.savedAt))}. That save will be replaced.</p><div class="row-btns"><button class="btn" data-act="close" data-autofocus>Cancel</button><button class="btn primary" data-act="slot-yes" data-n="${m.n}">Save over it</button></div></div>`;
+      case 'confirm-code': {
+        const e = SV.findCode(m.name);
+        return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cc-h"><h2 id="cc-h">\u201c${esc(m.name)}\u201d holds another game</h2><p class="sub">${e ? `It holds ${esc(chapterLine(e))}, ${esc(shortWhen(e.clock))}, saved ${esc(ago(e.savedAt))}.` : 'It holds a different game.'} Save this game under the code instead? The other game will be replaced. Its travel code still works if you wrote it down.</p><div class="row-btns"><button class="btn" data-act="close" data-autofocus>Cancel</button><button class="btn primary" data-act="code-save-yes">Save over it</button></div></div>`;
       }
+      case 'confirm-del': {
+        const what = m.what === 'code' ? `\u201c${m.id}\u201d` : `slot ${m.id}`;
+        return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="cd-h"><h2 id="cd-h">Delete ${esc(what)}?</h2><p class="sub">The game saved there will be gone from this browser${SV.status() === 'cloud' ? ' and from your storage on claude.ai' : ''}. Its travel code still works if you wrote it down.</p><div class="row-btns"><button class="btn" data-act="close" data-autofocus>Cancel</button><button class="btn danger" data-act="del-yes">Delete</button></div></div>`;
+      }
+      case 'recap': return recapHTML(m);
       case 'confirm-reset':
         return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rs-h"><h2 id="rs-h">Start again?</h2><p class="sub">You'll go back to the very beginning. Your game so far is kept as a log point, so you can load it from Saves.</p><div class="row-btns"><button class="btn" data-act="close" data-autofocus>Cancel</button><button class="btn danger" data-act="reset-yes">Start again</button></div></div>`;
       case 'hint':
@@ -974,25 +988,181 @@
     }
     return '';
   }
+  /* ---------- saves: the player's own code, saved games, log points ----------
+     The player makes up a code and saves the exact game under it; typing it again resumes. Each save
+     also has a travel code (their code, then a short record of their choices) that rebuilds the game
+     at its latest log point in any browser. Everything that loads shows a recap first. */
+  const CARRY = 'To carry on in another browser, or if this browser clears its storage, write down your travel code.';
+  const NOT_HERE = 'That code isn\u2019t saved in this browser. If you saved it somewhere else, use its travel code (shown under Saves there).';
+  const solvedLine = e => (e && e.total ? `${e.solved || 0} of ${e.total} solved` : '');
+  // a save's travel code: the player's code (or the one given) in front of what the save records
+  const travelOf = (e, word) => (e && e.lp && e.lp.payload ? FD.travel.format(word != null ? word : e.name || '', e.lp.payload) : '');
+  function codeBox(inGame) {
+    const blocked = inGame && onceOpenAnywhere(), m = ui.codeMsg;
+    return `<label class="field-l code-l" for="own-code">Your code</label>
+      <div class="code-row"><input id="own-code" type="text" value="${esc(ui.codeIn)}" placeholder="${inGame ? 'Make one up, such as harbour' : 'Your code, or a travel code'}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">${inGame ? `<button class="btn primary" data-act="code-save"${blocked || ui.busy ? ' disabled' : ''}>${ui.busy === 'save' ? 'Saving\u2026' : 'Save'}</button>` : ''}<button class="btn${inGame ? '' : ' primary'}" data-act="code-resume"${ui.busy ? ' disabled' : ''}>${ui.busy === 'resume' ? 'Looking\u2026' : 'Resume'}</button></div>
+      ${m ? `<p class="${m.bad ? 'warn' : 'ok-msg'} code-msg" role="${m.bad ? 'alert' : 'status'}">${esc(m.text)}</p>` : ''}
+      ${blocked ? '<p class="warn">You can\u2019t save while messages are about to be recalled.</p>' : ''}
+      <p class="site code-help">${inGame ? 'Make up a code (3 to 24 letters or numbers, any language) and save. Type it again later and choose Resume to carry on from this exact moment.' : 'Type the code you saved your game under and choose Resume. A travel code works here too.'} ${CARRY}</p>`;
+  }
+  function savedRow(e, title, what, key) {
+    const tc = travelOf(e);
+    return `<li class="sv stack"><div class="sv-main"><b>${esc(title)}</b><span>${esc(chapterLine(e))} · ${esc(shortWhen(e.clock))}${e.total ? ' · ' + esc(solvedLine(e)) : ''}<br><small>Saved ${esc(ago(e.savedAt))}</small></span>
+      ${tc ? `<span class="travel"><small>Travel code${e.lp.approx ? ' (close, not exact)' : ''}: back to ${esc(shortWhen(e.lp.clock))}</small><code>${esc(tc)}</code></span>` : '<span class="travel"><small>No travel code: it was saved by an earlier version.</small></span>'}</div>
+      <div class="sv-btns"><button class="btn primary" data-act="${what === 'code' ? 'code-open' : 'load'}" data-id="${esc(what === 'code' ? e.name : e.id)}">Resume</button>${tc ? `<button class="btn" data-act="copy-travel" data-id="${esc(e.id)}" aria-label="Copy the travel code for ${esc(title)}">Copy code</button>` : ''}<button class="btn ghost" data-act="del-ask" data-kind="${what}" data-id="${esc(key)}">Delete</button></div></li>`;
+  }
+  function logRows() {
+    // newest first, one heading per chapter (the chapter seen most recently first)
+    const groups = [];
+    SV.logs().forEach(e => { let g = groups.find(x => x.ch === e.ch); if (!g) groups.push(g = { ch: e.ch, list: [] }); g.list.push(e); });
+    return groups.map(g => `<h4 class="lp-ch">${esc(chapterLine(g) || 'Before the story')}</h4><ul class="svlist">${g.list.map(e => {
+      const tc = ui.showTravel === e.id ? travelOf(e, settings.codeWord || '') : '';
+      return `<li class="sv${tc ? ' stack' : ''}"><div class="sv-main"><b>${esc(shortWhen(e.clock))}</b><span>${esc(e.label || '')}<br><small>${[solvedLine(e), ago(e.savedAt)].filter(Boolean).map(esc).join(' · ')}</small></span>${tc ? `<span class="travel">${e.lp.clock !== e.clock || e.lp.approx ? `<small>Travel code${e.lp.approx ? ' (close, not exact)' : ''}: back to ${esc(shortWhen(e.lp.clock))}</small>` : ''}<code>${esc(tc)}</code></span>` : ''}</div>
+        <div class="sv-btns"><button class="btn" data-act="load" data-id="${esc(e.id)}">Load</button>${e.lp && e.lp.payload ? `<button class="btn" data-act="copy-travel" data-id="${esc(e.id)}" aria-label="Copy the travel code for ${esc(shortWhen(e.clock))}"><span class="wide-l">Copy code</span><span class="narrow-l">Code</span></button>` : ''}</div></li>`;
+    }).join('')}</ul>`).join('');
+  }
   function savesModal() {
     const inGame = !!(game && game.s), blocked = inGame && onceOpenAnywhere();
-    const where = { cloud: 'Games are saved in this browser and in your private storage on claude.ai, which only you can see.', full: 'Your private storage on claude.ai is full, so games are saved in this browser only.', local: 'Games are saved in this browser.', none: 'This browser won\u2019t keep saved games. Copy a save code before you close the page.' }[SV.status()];
-    const slots = SV.slots().map((e, i) => {
-      const n = i + 1;
-      return `<li class="sv"><div class="sv-main"><b>Slot ${n}</b><span>${e ? `${esc(chapterLine(e))} · ${esc(fullWhen(e.clock))}<br><small>Saved ${esc(ago(e.savedAt))}</small>` : 'Empty'}</span></div><div class="sv-btns">${inGame ? `<button class="btn" data-act="slot-save" data-n="${n}"${blocked ? ' disabled' : ''}>Save here</button>` : ''}${e ? `<button class="btn" data-act="load" data-id="slot${n}">Load</button>` : ''}</div></li>`;
-    }).join('');
-    const logs = SV.logs().map(e => `<li class="sv"><div class="sv-main"><b>${esc(e.label || chapterLine(e))}</b><span>${esc(chapterLine(e))} · ${esc(fullWhen(e.clock))}<br><small>${esc(ago(e.savedAt))}</small></span></div><div class="sv-btns"><button class="btn" data-act="load" data-id="${esc(e.id)}">Load</button></div></li>`).join('');
+    const where = { cloud: 'Games are saved in this browser and in your private storage on claude.ai, which only you can see.', full: 'Your private storage on claude.ai is full, so games are saved in this browser only.', local: 'Games are saved in this browser.', none: 'This browser won\u2019t keep saved games. Write down your travel code before you close the page.' }[SV.status()];
+    const saved = SV.codes().map(e => savedRow(e, `\u201c${e.name}\u201d`, 'code', e.name))
+      .concat(SV.slots().map((e, i) => (e ? savedRow(e, `Slot ${i + 1}`, 'slot', i + 1) : ''))).join('');
+    const logs = logRows();
     return `<div class="modal saves" role="dialog" aria-modal="true" aria-labelledby="sv-h"><button class="icon-btn" data-act="close" aria-label="Close" style="float:right;margin:-8px -8px 0 0">${icon('close')}</button><h2 id="sv-h">Saves</h2>
       <p class="sub">${esc(where)} The game also saves by itself as you play.</p>
-      ${blocked ? '<p class="warn">You can\u2019t save while messages are about to be recalled.</p>' : ''}
-      <h3>Save slots</h3><ul class="svlist">${slots}</ul>
-      <h3>Log points</h3><p class="site">One at the start of each chapter and each new scene, and one before you load a save. The last ten are kept.</p>
-      <ul class="svlist">${logs || '<li class="site">None yet.</li>'}</ul>
-      <h3>Save codes</h3><p class="site">A save code carries a game to another browser or to the offline copy of the game.</p>
-      <div class="seg">${inGame ? `<button data-act="copy-code"${ui.saveCode && !blocked ? '' : ' disabled'}>${ui.saveCode ? 'Copy a save code' : 'Making a save code\u2026'}</button><button data-act="show-code" aria-pressed="${!!ui.showCode}"${ui.saveCode ? '' : ' disabled'}>Show the code</button>` : ''}<button data-act="import-open" aria-pressed="${!!ui.importOpen}">Load from a code</button></div>
-      ${inGame && ui.showCode && ui.saveCode ? `<label class="field-l" for="code-out">Your save code (${Math.round(ui.saveCode.length / 1024)} KB of text)</label><textarea class="copy-src code" id="code-out" readonly>${esc(ui.saveCode)}</textarea>` : ''}
-      ${ui.importOpen ? `<label class="field-l" for="code-in">Paste a save code</label><textarea class="copy-src code" id="code-in" spellcheck="false" autocomplete="off">${esc(ui.importText)}</textarea>${ui.importErr ? `<p class="warn" role="alert">${esc(ui.importErr)}</p>` : ''}<div class="row-btns" style="justify-content:flex-start;margin-top:8px"><button class="btn primary" data-act="import"${ui.importText.trim() ? '' : ' disabled'}>Load this code</button></div>` : ''}
+      <div class="code-box">${codeBox(inGame)}</div>
+      <h3>Saved games</h3>
+      <ul class="svlist">${saved || '<li class="site">None yet. Make up a code above and save.</li>'}</ul>
+      <h3>Log points</h3><p class="site">One at the start of each chapter and each new scene, and one before you load something else. The last thirty are kept. Each one\u2019s code button copies its travel code${settings.codeWord ? `, with \u201c${esc(settings.codeWord)}\u201d in front` : ''}.</p>
+      ${logs || '<p class="site">None yet.</p>'}
+      ${inGame ? `<h3>Long exact copy</h3><p class="site">A long code that holds this exact game, for the offline copy of the game or another browser. It is too long to write down: copy it, and paste it into Your code to load it.</p>
+      <div class="seg"><button data-act="long-copy"${ui.longCode && !blocked ? '' : ' disabled'}>${ui.longCode ? 'Copy the long code' : 'Making the long code\u2026'}</button><button data-act="long-show" aria-pressed="${!!ui.showLong}"${ui.longCode ? '' : ' disabled'}>Show it</button></div>
+      ${ui.showLong && ui.longCode ? `<label class="field-l" for="code-out">The long code (${Math.round(ui.longCode.length / 1024)} KB of text)</label><textarea class="copy-src code" id="code-out" readonly>${esc(ui.longCode)}</textarea>` : ''}` : ''}
       <div class="row-btns"><button class="btn primary" data-act="close" data-autofocus>Done</button></div></div>`;
+  }
+  /* before anything loads: where it leads, and the story so far */
+  function recapHTML(m) {
+    const head = `<div class="modal recap" role="dialog" aria-modal="true" aria-labelledby="rc-h"><h2 id="rc-h">${esc(m.title)}</h2>`;
+    if (m.status === 'opening') return `${head}<p class="sub" role="status">Opening\u2026</p><div class="row-btns"><button class="btn" data-act="recap-cancel" data-autofocus>Cancel</button></div></div>`;
+    if (m.status === 'error') return `${head}<p class="warn" role="alert">${esc(m.error)}</p><div class="row-btns"><button class="btn primary" data-act="recap-cancel" data-autofocus>Back</button></div></div>`;
+    const st = m.state, c = DB.chapters.findIndex(x => x.id === st.ch), ch = DB.chapters[c] || {};
+    const done = DB.chapters.slice(0, Math.max(0, c)).filter(x => x.endText);
+    const p = FD.progress(DB, st), thought = st.log && st.log.length ? st.log[st.log.length - 1].text : '';
+    const L = st.lastLog, at = m.where != null ? m.where : (L && L.label ? (m.from === 'travel' ? L.label : `The latest log point: ${L.label}`) : '');
+    return `${head}<p class="sub">${esc(m.source || '')}</p>
+      <h3>The story so far</h3>${done.length ? done.map(x => `<p><b>${esc(x.kicker)}.</b> ${esc(x.endText)}</p>`).join('') : '<p>This is where the story begins.</p>'}
+      <h3>Where you will be</h3><p><b>${esc(ch.kicker || '')}${ch.title ? ': ' + esc(ch.title) : ''}</b><br>${esc(shortWhen(st.clock))}${at ? `<br><small>${esc(at)}</small>` : ''}</p>
+      <h3>The case board</h3><p>${p.solved} of ${p.total} questions solved · ${p.pinned} thing${p.pinned === 1 ? '' : 's'} pinned</p>
+      ${thought ? `<h3>Sandy\u2019s last thought</h3><p class="sandy-says">${esc(thought)}</p>` : ''}
+      ${m.lost ? '<p class="warn">The story has changed since this code was made, so some earlier choices couldn\u2019t be carried over: those parts take their first option.</p>' : m.approx ? '<p class="site">A few details had to be guessed, so this may differ a little from the game as you left it.</p>' : ''}
+      <div class="row-btns"><button class="btn" data-act="recap-cancel">Cancel</button><button class="btn primary" data-act="recap-load" data-autofocus>${m.from === 'code' ? 'Resume' : 'Load'}</button></div></div>`;
+  }
+  // copy a travel code; where copying isn't allowed, it is on screen to write down
+  function copyTravel(text) {
+    const done = () => toast('Copied');
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { /* not allowed here */ }
+      ta.remove();
+      if (ok) done(); else toast('Copying isn\u2019t allowed here: the code is on screen to write down.', 3500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  let recapSeq = 0;
+  function openRecap(o) {
+    const seq = ++recapSeq, from = ui.modal && ui.modal.kind === 'recap' ? ui.modal.back : ui.modal;
+    ui.modal = Object.assign({ kind: 'recap', status: 'opening', back: from || null }, o);
+    schedule();
+    const live = () => seq === recapSeq && ui.modal && ui.modal.kind === 'recap';
+    // a moment for "Opening..." to show: a travel code is played through before it can be shown
+    setTimeout(() => {
+      Promise.resolve().then(o.open).then(r => {
+        if (!live()) return;
+        Object.assign(ui.modal, r, { status: 'ready' });
+        schedule();
+      }, e => {
+        if (!live()) return;
+        Object.assign(ui.modal, { status: 'error', error: (e && e.message) || 'That couldn\u2019t be opened.' });
+        schedule();
+      });
+    }, 40);
+  }
+  function openCode(name) {
+    openRecap({ title: `Resume \u201c${name}\u201d?`, from: 'code', name, msg: `Resumed \u201c${name}\u201d`, open: () => SV.loadCode(name).then(state => {
+      const e = SV.findCode(name);
+      return { state, source: e ? `Saved under \u201c${name}\u201d ${ago(e.savedAt)}.` : '' };
+    }) });
+  }
+  function openTravel(d) {
+    openRecap({ title: 'Follow this travel code?', from: 'travel', word: d.word, open: () => {
+      const r = FD.replay(DB, d);
+      if (!r.ok) throw new Error('That travel code couldn\u2019t be followed through the story. If you have a saved game or a log point, use that instead.');
+      const st = JSON.parse(JSON.stringify(r.state));
+      return { state: st, approx: r.approx, lost: r.lost, msg: `Back at ${shortWhen(st.clock)}`, source: `It goes back to a log point${d.word ? ` saved under \u201c${d.word}\u201d` : ''}: the story was played through again with your choices.` };
+    } });
+  }
+  function codeResume() {
+    const text = ui.codeIn.trim();
+    ui.codeMsg = null;
+    if (!text) { ui.codeMsg = { text: 'Type your code first.', bad: true }; return; }
+    // a long exact code, pasted in
+    const squeezed = text.replace(/\s+/g, '');
+    if (/^FD[01]\./.test(squeezed)) {
+      openRecap({ title: 'Load this long code?', from: 'long', msg: 'Loaded from the long code', open: () => SV.decode(squeezed).then(state => ({ state, source: 'A long code holds the whole game, exactly as it was.' })) });
+      return;
+    }
+    const name = SV.normCode(text);
+    if (SV.findCode(name)) { openCode(name); return; }
+    // the player's own code is at most 24 letters long; a travel code is always longer
+    if ([...name].length > 24) {
+      let d = null;
+      try { d = FD.travel.decode(DB, text); } catch (e) {
+        ui.codeMsg = { text: e.message === 'newer' ? 'That travel code comes from a newer version of the game. Use it there, or in an up-to-date copy.' : 'That travel code doesn\u2019t check out: a letter may be wrong. Check it, and the code at its start, against what you wrote down.', bad: true };
+        return;
+      }
+      openTravel(d);
+      return;
+    }
+    const why = SV.codeProblem(text);
+    if (why) { ui.codeMsg = { text: why, bad: true }; return; }
+    // perhaps saved on another device: claude.ai may know it
+    ui.busy = 'resume';
+    SV.lookupCode(name).then(found => {
+      ui.busy = '';
+      if (found) openCode(name);
+      else ui.codeMsg = { text: NOT_HERE, bad: true };
+      schedule();
+    }, () => { ui.busy = ''; ui.codeMsg = { text: NOT_HERE, bad: true }; schedule(); });
+  }
+  function codeSave() {
+    if (!game || !game.s) return;
+    const name = SV.normCode(ui.codeIn), why = SV.codeProblem(ui.codeIn);
+    if (why) { ui.codeMsg = { text: why, bad: true }; return; }
+    if (onceOpenAnywhere()) { ui.codeMsg = { text: 'You can\u2019t save while messages are about to be recalled.', bad: true }; return; }
+    const e = SV.findCode(name);
+    // saving again updates the code; only another game held under it needs a yes first
+    if (e && e.gid && e.gid !== game.s.gid) { ui.modal = { kind: 'confirm-code', name, back: ui.modal }; return; }
+    doSaveCode(name);
+  }
+  function doSaveCode(name) {
+    if (!game || !game.s || onceOpenAnywhere()) return;
+    game.sealLog();
+    ui.busy = 'save';
+    ui.codeMsg = null;
+    SV.saveCode(name, game.s).then(() => {
+      settings.codeWord = name;
+      SV.setSettings(settings);
+      ui.codeIn = name;
+      ui.codeMsg = { text: `Saved under \u201c${name}\u201d. Type it here any time to carry on from this moment.` };
+      toast(`Saved under \u201c${name}\u201d`);
+    }, e => { ui.codeMsg = { text: (e && e.message) || 'That didn\u2019t save.', bad: true }; })
+      .then(() => { ui.busy = ''; schedule(); });
   }
 
   /* ---------- messages that get recalled ---------- */
@@ -1082,6 +1252,7 @@
   function takeLogpoint(data) {
     if (!game || !game.s) return;
     if (onceOpenAnywhere()) { ui.pendingLog = data; return; }
+    game.sealLog();
     SV.logpoint(game.s, data.label, data.kind).catch(e => console.warn('[Finding Daisy] log point not saved', e));
   }
   function saveSoon() {
@@ -1125,8 +1296,9 @@
   }
   function openSaves() {
     ui.modal = { kind: 'saves', back: ui.modal && ui.modal.kind === 'settings' ? ui.modal : null };
-    ui.saveCode = ''; ui.showCode = false; ui.importErr = '';
-    if (game && game.s) SV.encode(game.s).then(c => { ui.saveCode = c; schedule(); }, () => {});
+    ui.longCode = ''; ui.showLong = false; ui.codeMsg = null; ui.showTravel = null;
+    if (!ui.codeIn) ui.codeIn = settings.codeWord || '';
+    if (game && game.s) SV.encode(game.s).then(c => { ui.longCode = c; schedule(); }, () => {});
   }
 
   /* ---------- input ---------- */
@@ -1301,23 +1473,43 @@
         break;
       }
       /* saves */
-      case 'slot-save': {
-        const n = +b.dataset.n;
-        if (SV.slots()[n - 1]) ui.modal = { kind: 'confirm-slot', n, back: ui.modal };
-        else saveSlot(n);
-        break;
-      }
-      case 'slot-yes': { const n = +b.dataset.n; ui.modal = ui.modal && ui.modal.back ? ui.modal.back : null; saveSlot(n); break; }
+      case 'code-save': codeSave(); break;
+      case 'code-save-yes': { const name = ui.modal && ui.modal.name; ui.modal = ui.modal && ui.modal.back ? ui.modal.back : null; if (name) doSaveCode(name); break; }
+      case 'code-resume': codeResume(); break;
+      case 'code-open': openCode(id); return;
       case 'load': {
-        SV.load(id).then(state => startFrom(state, 'Loaded'), e => toast(e.message || 'That save couldn\u2019t be loaded.', 3500));
+        const slot = /^slot[123]$/.test(id), e = slot ? SV.slots()[+id.slice(4) - 1] : SV.logs().find(x => x.id === id);
+        openRecap({ title: slot ? `Load slot ${id.slice(4)}?` : 'Load this log point?', from: slot ? 'slot' : 'log', where: e && !slot ? e.label : null, msg: 'Loaded',
+          open: () => SV.load(id).then(state => ({ state, source: e ? `${slot ? 'Saved' : 'Kept'} ${ago(e.savedAt)}.` : '' })) });
         return;
       }
-      case 'copy-code': if (ui.saveCode) copyText(ui.saveCode, document.getElementById('code-out')); return;
-      case 'show-code': ui.showCode = !ui.showCode; break;
-      case 'import-open': ui.importOpen = !ui.importOpen; ui.importErr = ''; break;
-      case 'import': {
-        const text = ui.importText.trim();
-        SV.decode(text).then(state => { ui.importText = ''; startFrom(state, 'Loaded from the code'); }, e => { ui.importErr = e.message; schedule(); });
+      case 'copy-travel': {
+        const e = SV.codes().concat(SV.logs(), SV.slots().filter(Boolean)).find(x => x.id === id);
+        if (!e) return;
+        const text = travelOf(e, e.name != null ? e.name : settings.codeWord || '');
+        // the code stays on show under a log point too, in case copying isn't allowed here
+        if (e.name == null) ui.showTravel = id;
+        copyTravel(text);
+        break;
+      }
+      case 'del-ask': ui.modal = { kind: 'confirm-del', what: b.dataset.kind, id, back: ui.modal }; break;
+      case 'del-yes': {
+        const m = ui.modal;
+        ui.modal = m && m.back ? m.back : null;
+        if (m && m.what === 'code') SV.deleteCode(m.id); else if (m) SV.deleteSlot(+m.id);
+        toast('Deleted');
+        break;
+      }
+      case 'long-copy': if (ui.longCode) copyText(ui.longCode, document.getElementById('code-out')); return;
+      case 'long-show': ui.showLong = !ui.showLong; break;
+      case 'recap-cancel': recapSeq++; ui.modal = ui.modal && ui.modal.back ? ui.modal.back : null; break;
+      case 'recap-load': {
+        const m = ui.modal;
+        if (!m || m.kind !== 'recap' || m.status !== 'ready') return;
+        // remember the code: it fills in next time
+        const word = m.from === 'code' ? m.name : m.from === 'travel' && m.word && !SV.codeProblem(m.word) ? m.word : null;
+        if (word) { settings.codeWord = word; SV.setSettings(settings); }
+        startFrom(m.state, m.msg);
         return;
       }
       case 'copy': {
@@ -1329,11 +1521,6 @@
         if (a.startsWith('dev-')) devAct(a, b);
     }
     schedule();
-  }
-  function saveSlot(n) {
-    if (!game || !game.s || onceOpenAnywhere()) return;
-    const ch = game.chapterDef(game.s.ch);
-    SV.saveSlot(n, game.s, `${ch.kicker}: ${ch.title}`).then(() => toast(`Saved in slot ${n}`), () => toast('That didn\u2019t save. Try copying a save code instead.', 3500));
   }
 
   // a photo's height is only known once it has loaded: keep a chat that was at its newest message there
@@ -1413,14 +1600,22 @@
   });
   document.addEventListener('input', e => {
     if (e.target.id === 'dict-q') { ui.dict = e.target.value; schedule(); }
-    if (e.target.id === 'code-in') {
-      const had = !!ui.importText.trim();
-      ui.importText = e.target.value;
-      ui.importErr = '';
-      if (had !== !!ui.importText.trim()) schedule();
+    if (e.target.id === 'own-code') {
+      ui.codeIn = e.target.value;
+      // the box keeps its own text: only an old message under it needs the window drawn again
+      if (ui.codeMsg && !ui.busy) { ui.codeMsg = null; schedule(); }
     }
   });
+  // Chinese and Japanese input methods put words together before they reach the box
+  document.addEventListener('compositionstart', () => { composing = true; });
+  document.addEventListener('compositionend', e => {
+    composing = false;
+    if (e.target.id === 'own-code') ui.codeIn = e.target.value;
+    schedule();
+  });
   document.addEventListener('keydown', e => {
+    // Enter in the code box resumes (a recap comes first, so nothing is lost by it)
+    if (e.key === 'Enter' && e.target.id === 'own-code' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); act('code-resume', e.target); return; }
     if (e.key === 'Escape') {
       if (ui.menu) { ui.menu = null; schedule(); return; }
       if (ui.modal) { ui.modal = ui.modal.back || null; schedule(); }

@@ -623,6 +623,38 @@ select.proof { width: 100%; min-height: 44px; border-radius: 10px; border: 1px s
 .warn { color: #ffb4a8; margin: 8px 0; }
 textarea.code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11.5px; height: 110px; word-break: break-all; }
 @media (hover: none) { textarea.code { font-size: 16px; } }
+/* the player's own code: on the title screen and at the top of Saves */
+.saves .code-box { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--bg); margin-top: 4px; }
+.code-l { font-weight: 600; color: var(--ink); font-size: 14px; }
+.code-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+/* 16px everywhere: a phone zooms in on a smaller text box */
+.code-row input { flex: 1 1 200px; min-width: 0; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); padding: 10px 12px; font-size: 16px; }
+.code-row input::placeholder { color: var(--faint); }
+.code-row .btn { flex: none; }
+.code-msg { margin: 8px 0 0; font-size: 14px; }
+.ok-msg { color: var(--ok); }
+.saves .code-help, .code-panel .code-help { margin: 8px 0 0; }
+/* a saved game: its details, its travel code, then its buttons */
+.sv.stack { flex-direction: column; align-items: stretch; }
+.sv.stack .sv-btns { justify-content: flex-start; }
+.travel { display: block; margin-top: 6px; }
+.travel small { display: block; }
+.travel code { display: block; margin-top: 3px; padding: 6px 8px; border-radius: 8px; background: var(--bg3); color: var(--ink); font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; line-height: 1.45; word-break: break-all; -webkit-user-select: all; user-select: all; }
+.lp-ch { font-size: 13px; color: var(--mute); font-weight: 600; margin: 14px 2px 6px; }
+@media (hover: none) { .sv-btns .btn { min-height: 44px; } }
+.narrow-l { display: none; }
+@media (max-width: 480px) {
+  /* in Saves on a phone: the code on a line of its own, the buttons sharing the line under it */
+  .saves .code-row input { flex-basis: 100%; }
+  .saves .code-row .btn { flex: 1 1 0; }
+  /* a log point stays one compact row */
+  .wide-l { display: none; }
+  .narrow-l { display: inline; }
+}
+/* what a save leads to, before it loads */
+.recap h3 { font-size: 14px; color: var(--mute); margin: 16px 0 4px; }
+.recap p { margin: 0 0 8px; }
+.recap .sandy-says { font-size: 22px; }
 
 /* banners and toasts */
 .banners { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100% - 20px)); pointer-events: none; }
